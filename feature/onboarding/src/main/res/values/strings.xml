@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_loading">Loading…</string>
+    <string name="onboarding_version">Version %1$s</string>
+    <string name="onboarding_before_we_start">Before we start</string>
+    <string name="onboarding_consent_summary">We use data to show ads and improve the game. You choose.</string>
+    <string name="onboarding_age_question">How old are you?</string>
+    <string name="onboarding_age_under_13">Under 13</string>
+    <string name="onboarding_age_13_to_17">13 to 17</string>
+    <string name="onboarding_age_18_plus">18 or older</string>
+    <string name="onboarding_accept_continue">Accept and continue</string>
+    <string name="onboarding_manage_choices">Manage choices</string>
+    <string name="onboarding_privacy_policy">Privacy Policy</string>
+    <string name="onboarding_terms">Terms</string>
+    <string name="onboarding_consent_title">Privacy &amp; Ad Choices</string>
+    <string name="onboarding_consent_body">Choose whether to allow personalized ads and analytics. You can change this anytime in Settings.</string>
+    <string name="onboarding_consent_accept">Consent</string>
+    <string name="onboarding_consent_decline">Do not consent</string>
+    <string name="onboarding_tutorial_level_title">Tutorial %1$d of %2$d</string>
+    <string name="onboarding_tutorial_coach">Tap an arrow to slide it out!</string>
+    <string name="onboarding_tutorial_coach_2">Clear the blocking arrow first!</string>
+    <string name="onboarding_tutorial_coach_3">Bent arrows slide out along their head direction!</string>
+    <string name="onboarding_tutorial_bump">Blocked! Try an arrow with an open path.</string>
+    <string name="onboarding_tutorial_board_desc">Tutorial puzzle board</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_notif_title">Stay on a streak?</string>
+    <string name="onboarding_notif_body">Get one gentle daily reminder when a new challenge is ready or your streak is at risk.</string>
+    <string name="onboarding_notif_allow">Allow</string>
+    <string name="onboarding_notif_not_now">Not now</string>
+    <string name="onboarding_close">Close</string>
+    <string name="onboarding_legal_privacy_body">ArrowFlow stores your puzzle progress locally and syncs anonymously to leaderboards. Country is derived from locale or your profile setting, never GPS, and contacts are never uploaded.</string>
+    <string name="onboarding_legal_terms_body">ArrowFlow is provided for personal entertainment. Ranked daily leaderboard scores are verified deterministically on the server.</string>
+</resources>

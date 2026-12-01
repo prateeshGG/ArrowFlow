@@ -1,0 +1,15 @@
+<journey name="T4-02 Daily Challenge Offline Play and Sync">
+   <description>
+      Fetch Daily Challenge while online, complete it offline so submission queues in Room, restore network, sync via WorkManager, verify authoritative server score on Leaderboard around-me, and test friend invite + report.
+   </description>
+   <actions>
+      <action>Open Daily Challenge tab while online so today's seed is cached</action>
+      <action>Verify weekday difficulty tag and server-time countdown are visible</action>
+      <action>Switch device network offline and solve today's Daily Challenge</action>
+      <action>Verify Offline and sync status banner shows 1 pending submission</action>
+      <action>Restore network connectivity and trigger WorkManager sync</action>
+      <action>Verify Daily Result screen displays verified by server score and rank</action>
+      <action>Open Leaderboard Today Global and verify pinned You row matches server rank</action>
+      <action>Open Friends screen, copy invite code, and verify report action is accessible</action>
+   </actions>
+</journey>

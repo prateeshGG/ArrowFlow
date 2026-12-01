@@ -1,0 +1,11 @@
+{
+  "id": "fix-l10n-en-hi-parity",
+  "locales": ["en", "hi"],
+  "pluralSampleCounts": [0, 1, 2, 5, 21],
+  "requiredResourceFiles": [
+    "app/src/main/res/values/strings.xml",
+    "app/src/main/res/values-hi/strings.xml",
+    "app/src/main/res/values/plurals.xml",
+    "app/src/main/res/values-hi/plurals.xml"
+  ]
+}

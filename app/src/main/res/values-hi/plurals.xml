@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="levels_remaining">
+        <item quantity="one">%d ट्यूटोरियल स्तर तैयार है</item>
+        <item quantity="other">%d ट्यूटोरियल स्तर तैयार हैं</item>
+    </plurals>
+</resources>

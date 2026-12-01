@@ -1,0 +1,18 @@
+{
+  "id": "fix-lvl-mini-clear",
+  "seed": 1001,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": 1, "cells": [{ "x": 0, "y": 0 }, { "x": 1, "y": 0 }], "dir": "RIGHT" },
+    { "id": 2, "cells": [{ "x": 0, "y": 2 }, { "x": 0, "y": 3 }], "dir": "DOWN" },
+    { "id": 3, "cells": [{ "x": 3, "y": 2 }, { "x": 3, "y": 1 }], "dir": "UP" }
+  ],
+  "meta": {
+    "difficulty": 8.0,
+    "chainDepth": 1,
+    "minFreeMoves": 3,
+    "avgFreeMoves": 3.0,
+    "generatorVersion": 1
+  }
+}

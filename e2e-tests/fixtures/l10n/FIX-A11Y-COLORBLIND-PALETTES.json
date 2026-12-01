@@ -1,0 +1,8 @@
+{
+  "id": "fix-a11y-colorblind-palettes",
+  "defaultPaletteHexes": ["#3C6E9F", "#62B0A8", "#FF7E67", "#F8AE50", "#9A62B0", "#6F7694"],
+  "colorblindPaletteHexes": ["#1F4E8C", "#7C3AED", "#E8641B", "#34A89A", "#F472B6", "#FCE36D"],
+  "tailMarks": ["DOT", "RING", "SQUARE", "DIAMOND", "BAR", "TRIANGLE"],
+  "linePatterns": ["SOLID", "DASHED", "DOTTED", "DASH_DOT", "LONG_DASH", "DOUBLE_DOT"],
+  "minLuminanceSpread": 0.50
+}

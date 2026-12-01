@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_play">खेलें</string>
+    <string name="home_level_n">स्तर %1$d</string>
+    <string name="home_daily_challenge">दैनिक चुनौती</string>
+    <string name="home_leaderboard">लीडरबोर्ड</string>
+    <string name="home_themes">थीम्स</string>
+    <string name="home_levels_map">स्तर मानचित्र</string>
+    <string name="home_levels_title">स्तर</string>
+    <string name="home_challenge_tag">चुनौती</string>
+    <string name="home_settings_desc">सेटिंग्स</string>
+    <string name="home_coins_desc">%1$d सिक्के</string>
+    <string name="home_streak_desc">%1$d दिन की स्ट्रीक</string>
+    <string name="home_band_tutorial">ट्यूटोरियल</string>
+    <string name="home_band_easy">आसान</string>
+    <string name="home_band_medium">मध्यम</string>
+    <string name="home_band_hard">कठिन</string>
+    <string name="home_band_expert">विशेषज्ञ</string>
+    <string name="home_ad_banner_label">प्रायोजित बैनर स्थान</string>
+    <string name="home_back">वापस</string>
+    <string name="home_stars_desc">%1$d सितारे</string>
+</resources>

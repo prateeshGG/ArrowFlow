@@ -1,0 +1,30 @@
+{
+  "id": "fix-v2-tokens",
+  "darkOnlyV1": false,
+  "defaultTheme": "classic_paper",
+  "themes": ["classic_paper", "midnight", "sunset", "forest", "ocean", "mono"],
+  "tokens": {
+    "bg": "#FBF7F2",
+    "surface": "#FFFFFF",
+    "surfaceRaised": "#F5EFE7",
+    "boardPanel": "#FFFDFB",
+    "boardBorder": "#D9CBC2",
+    "textPrimary": "#2F2A2A",
+    "textMuted": "#5B4A4A",
+    "ctaPrimary": "#2E7E76",
+    "ctaReward": "#F8AE50",
+    "ctaInfo": "#3C6E9F",
+    "danger": "#C93B38",
+    "star": "#FFC233",
+    "onCta": "#FFFFFF"
+  },
+  "midnight": {
+    "bg": "#14182B",
+    "boardPanel": "#1D2340",
+    "textPrimary": "#EDEAF5",
+    "ctaPrimary": "#5BC2B6"
+  },
+  "arrowPalette": ["#3C6E9F", "#62B0A8", "#FF7E67", "#F8AE50", "#9A62B0", "#6F7694"],
+  "minContrastRatio": 4.5,
+  "minFontSp": 14.0
+}

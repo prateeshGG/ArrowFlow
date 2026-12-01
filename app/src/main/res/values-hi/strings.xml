@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ऐरोफ़्लो</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_daily">दैनिक</string>
+    <string name="nav_ranks">रैंक</string>
+    <string name="nav_shop">दुकान</string>
+    <string name="shell_ready_title">ग्रिड साफ़ करें</string>
+    <string name="shell_ready_subtitle">टकराए बिना बाहर निकालने के लिए खुले रास्ते वाले तीरों पर टैप करें।</string>
+    <string name="action_play">खेलें</string>
+    <string name="shell_level_label">स्तर 1</string>
+    <string name="shell_stat_band_label">श्रेणी</string>
+    <string name="shell_stat_band_value">ट्यूटोरियल</string>
+</resources>

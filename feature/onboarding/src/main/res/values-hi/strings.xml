@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_loading">लोड हो रहा है…</string>
+    <string name="onboarding_version">संस्करण %1$s</string>
+    <string name="onboarding_before_we_start">शुरू करने से पहले</string>
+    <string name="onboarding_consent_summary">हम विज्ञापन दिखाने और खेल को बेहतर बनाने के लिए डेटा का उपयोग करते हैं। चुनाव आपका है।</string>
+    <string name="onboarding_age_question">आपकी उम्र क्या है?</string>
+    <string name="onboarding_age_under_13">13 से कम</string>
+    <string name="onboarding_age_13_to_17">13 से 17</string>
+    <string name="onboarding_age_18_plus">18 या अधिक</string>
+    <string name="onboarding_accept_continue">स्वीकार करें और जारी रखें</string>
+    <string name="onboarding_manage_choices">विकल्प प्रबंधित करें</string>
+    <string name="onboarding_privacy_policy">गोपनीयता नीति</string>
+    <string name="onboarding_terms">नियम एवं शर्तें</string>
+    <string name="onboarding_consent_title">गोपनीयता और विज्ञापन विकल्प</string>
+    <string name="onboarding_consent_body">चुनें कि व्यक्तिगत विज्ञापन और एनालिटिक्स की अनुमति देनी है या नहीं। आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
+    <string name="onboarding_consent_accept">सहमति दें</string>
+    <string name="onboarding_consent_decline">सहमति न दें</string>
+    <string name="onboarding_tutorial_level_title">ट्यूटोरियल %1$d / %2$d</string>
+    <string name="onboarding_tutorial_coach">तीर को बाहर खिसकाने के लिए उस पर टैप करें!</string>
+    <string name="onboarding_tutorial_coach_2">पहले रास्ता रोकने वाले तीर को हटाएं!</string>
+    <string name="onboarding_tutorial_coach_3">मुड़े हुए तीर अपने सिर की दिशा में बाहर निकलते हैं!</string>
+    <string name="onboarding_tutorial_bump">रास्ता बंद है! खुले रास्ते वाले तीर पर टैप करें।</string>
+    <string name="onboarding_tutorial_board_desc">ट्यूटोरियल पहेली बोर्ड</string>
+    <string name="onboarding_skip">छोड़ें</string>
+    <string name="onboarding_notif_title">अपनी स्ट्रीक बनाए रखें?</string>
+    <string name="onboarding_notif_body">नया दैनिक चैलेंज तैयार होने या स्ट्रीक जोखिम में होने पर प्रतिदिन केवल एक सूचना प्राप्त करें।</string>
+    <string name="onboarding_notif_allow">अनुमति दें</string>
+    <string name="onboarding_notif_not_now">अभी नहीं</string>
+    <string name="onboarding_close">बंद करें</string>
+    <string name="onboarding_legal_privacy_body">ऐरोफ़्लो आपकी प्रगति को स्थानीय रूप से सहेजता है और लीडरबोर्ड के लिए गुमनाम रूप से सिंक करता है। देश केवल लोकेल या प्रोफ़ाइल सेटिंग से लिया जाता है, कभी GPS से नहीं।</string>
+    <string name="onboarding_legal_terms_body">ऐरोफ़्लो व्यक्तिगत मनोरंजन के लिए प्रदान किया गया है। दैनिक लीडरबोर्ड स्कोर सर्वर पर सत्यापित किए जाते हैं।</string>
+</resources>

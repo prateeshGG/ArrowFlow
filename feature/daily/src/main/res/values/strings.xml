@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_title">Daily Challenge</string>
+    <string name="daily_offline_banner">You are offline. Your score will upload when you reconnect.</string>
+    <string name="daily_pending_upload">Pending upload: %1$d</string>
+    <string name="daily_next_in">Next in %1$s</string>
+    <string name="daily_streak_days">%1$d day streak</string>
+    <string name="daily_start_ranked">Start Ranked Attempt</string>
+    <string name="daily_play_offline">Play (offline)</string>
+    <string name="daily_practice">Practice (unranked)</string>
+    <string name="daily_one_attempt_note">One ranked attempt per day • Server verified</string>
+    <string name="daily_completed_score">Today\'s Score: %1$d</string>
+    <string name="daily_rank_badge">Rank #%1$d</string>
+    <string name="daily_par_moves">Par: %1$d moves</string>
+    <string name="daily_my_streak">My Streak</string>
+    <string name="daily_best_streak">Best: %1$d days</string>
+    <string name="daily_streak_shields">Streak shields: %1$d</string>
+    <string name="daily_get_shield_ad">Get a shield (Watch ad)</string>
+    <string name="daily_buy_shield_coins">Buy shield (%1$d coins)</string>
+    <string name="daily_milestones">Milestones</string>
+    <string name="daily_milestone_days">%1$dd</string>
+    <string name="daily_calendar_tab">Calendar</string>
+    <string name="daily_challenge_tab">Today</string>
+    <string name="daily_retry">Retry</string>
+    <string name="daily_shield_granted">Streak shield added!</string>
+    <string name="daily_not_enough_coins">Not enough coins</string>
+    <string name="daily_ad_unavailable">Ad unavailable right now</string>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "id": "fix-lvl-invalid-oob",
+  "seed": 9003,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": 1, "cells": [{ "x": -1, "y": 0 }, { "x": 0, "y": 0 }], "dir": "RIGHT" }
+  ],
+  "meta": {
+    "difficulty": 0.0,
+    "chainDepth": 0,
+    "minFreeMoves": 0,
+    "avgFreeMoves": 0.0,
+    "generatorVersion": 1
+  }
+}

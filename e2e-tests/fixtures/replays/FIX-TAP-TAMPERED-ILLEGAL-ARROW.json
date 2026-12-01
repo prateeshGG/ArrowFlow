@@ -1,0 +1,15 @@
+{
+  "id": "fix-tap-tampered-illegal-arrow",
+  "targetLevelId": "fix-lvl-trap-chain",
+  "taps": [
+    { "tMs": 400, "arrowId": 999 },
+    { "tMs": 900, "arrowId": 2 }
+  ],
+  "expected": {
+    "won": false,
+    "lost": false,
+    "mistakes": 0,
+    "stars": 0,
+    "httpStatusRange": [400, 422]
+  }
+}

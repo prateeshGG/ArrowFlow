@@ -1,0 +1,11 @@
+{
+  "id": "fix-rc-defaults",
+  "interstitialStartLevel": 6,
+  "interstitialCadence": 3,
+  "interstitialMinGapSec": 90,
+  "livesCount": 3,
+  "adsKillSwitch": false,
+  "iapKillSwitch": false,
+  "leaderboardKillSwitch": false,
+  "arrowPassEnabled": false
+}

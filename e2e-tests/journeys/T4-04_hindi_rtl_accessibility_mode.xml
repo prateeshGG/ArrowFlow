@@ -1,0 +1,15 @@
+<journey name="T4-04 Hindi RTL Colorblind Reduced Motion and 250-Arrow Expert">
+   <description>
+      Switch language to Hindi, enable Colorblind mode (6 tail marks + palette) and Reduced Motion, verify RTL layout safety at 200% font scale, and play a 24x24 250-arrow Expert board with minimap and Fit button.
+   </description>
+   <actions>
+      <action>Open Settings and navigate to Language</action>
+      <action>Select Hindi and verify headings update to Hindi strings</action>
+      <action>Open Accessibility and enable Colorblind mode and Reduced Motion</action>
+      <action>Verify RTL chrome mirroring and 200 percent font scale show zero clipped buttons</action>
+      <action>Load 24x24 250-arrow Expert board</action>
+      <action>Verify 6 tail marks are drawn and minimap plus Fit button are visible</action>
+      <action>Pinch-zoom to 2.0x, pan, tap a removable arrow, and tap Fit</action>
+      <action>Verify arrow directions stay un-flipped and gap remains readable</action>
+   </actions>
+</journey>

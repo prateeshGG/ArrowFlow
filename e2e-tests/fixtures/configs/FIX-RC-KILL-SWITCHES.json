@@ -1,0 +1,15 @@
+{
+  "id": "fix-rc-kill-switches",
+  "presets": {
+    "FIX-RC-KILL-ADS": { "adsKillSwitch": true, "iapKillSwitch": false, "leaderboardKillSwitch": false },
+    "FIX-RC-KILL-IAP": { "adsKillSwitch": false, "iapKillSwitch": true, "leaderboardKillSwitch": false },
+    "FIX-RC-KILL-LB": { "adsKillSwitch": false, "iapKillSwitch": false, "leaderboardKillSwitch": true }
+  },
+  "malformedClampCase": {
+    "id": "FIX-RC-MALFORMED",
+    "interstitialMinGapSec": -10,
+    "livesCount": 0,
+    "expectedMinLives": 1,
+    "expectedMinGapSec": 0
+  }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_title">दैनिक चुनौती</string>
+    <string name="daily_offline_banner">आप ऑफ़लाइन हैं। कनेक्ट होने पर आपका स्कोर अपलोड हो जाएगा।</string>
+    <string name="daily_pending_upload">अपलोड बाकी: %1$d</string>
+    <string name="daily_next_in">अगला %1$s में</string>
+    <string name="daily_streak_days">%1$d दिन की स्ट्रीक</string>
+    <string name="daily_start_ranked">रैंक्ड प्रयास शुरू करें</string>
+    <string name="daily_play_offline">खेलें (ऑफ़लाइन)</string>
+    <string name="daily_practice">अभ्यास (अन-रैंक्ड)</string>
+    <string name="daily_one_attempt_note">प्रतिदिन एक रैंक्ड प्रयास • सर्वर सत्यापित</string>
+    <string name="daily_completed_score">आज का स्कोर: %1$d</string>
+    <string name="daily_rank_badge">रैंक #%1$d</string>
+    <string name="daily_par_moves">लक्ष्य: %1$d चालें</string>
+    <string name="daily_my_streak">मेरी स्ट्रीक</string>
+    <string name="daily_best_streak">सर्वश्रेष्ठ: %1$d दिन</string>
+    <string name="daily_streak_shields">स्ट्रीक शील्ड: %1$d</string>
+    <string name="daily_get_shield_ad">शील्ड पाएं (विज्ञापन देखें)</string>
+    <string name="daily_buy_shield_coins">शील्ड खरीदें (%1$d सिक्के)</string>
+    <string name="daily_milestones">मील के पत्थर</string>
+    <string name="daily_milestone_days">%1$d दिन</string>
+    <string name="daily_calendar_tab">कैलेंडर</string>
+    <string name="daily_challenge_tab">आज</string>
+    <string name="daily_retry">पुनः प्रयास</string>
+    <string name="daily_shield_granted">स्ट्रीक शील्ड जोड़ी गई!</string>
+    <string name="daily_not_enough_coins">पर्याप्त सिक्के नहीं हैं</string>
+    <string name="daily_ad_unavailable">अभी विज्ञापन उपलब्ध नहीं है</string>
+</resources>

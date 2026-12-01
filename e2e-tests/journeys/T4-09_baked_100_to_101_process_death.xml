@@ -1,0 +1,13 @@
+<journey name="T4-09 Baked 100 to Procedural 101 and Process Death">
+   <description>
+      Complete baked Level 100 from Winding Level Map, advance to procedurally generated Level 101, make partial progress and 1 mistake, kill process, relaunch, and verify exact board and lives restore.
+   </description>
+   <actions>
+      <action>Open Winding Level Map and verify crown badge on Level 100</action>
+      <action>Tap Level 100 and solve all arrows with zero mistakes</action>
+      <action>Tap Next on Level Complete dialog to load procedural Level 101</action>
+      <action>Remove 3 arrows and tap 1 blocked arrow so lives drop to 2</action>
+      <action>Terminate app process and relaunch ArrowFlow</action>
+      <action>Verify Level 101 resumes with identical arrow positions, colors, and 2 remaining lives</action>
+   </actions>
+</journey>

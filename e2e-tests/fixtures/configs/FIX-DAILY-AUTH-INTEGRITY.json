@@ -1,0 +1,23 @@
+{
+  "id": "fix-daily-auth-integrity",
+  "dailyToday": {
+    "id": "FIX-DAILY-UTC-TODAY",
+    "dateUtc": "2026-12-01",
+    "testSalt": "test-salt",
+    "generatorVersion": 1,
+    "expectedSeed": -8722041454102285012,
+    "serverTimeMs": 1796083200000
+  },
+  "offlineWindows": {
+    "valid24h": { "id": "FIX-DAILY-SUBMISSION-24H", "hoursAfterDayEnd": 12, "expectedAccepted": true },
+    "expired25h": { "id": "FIX-DAILY-EXPIRED-25H", "hoursAfterDayEnd": 25, "expectedAccepted": false }
+  },
+  "authTokens": {
+    "valid": { "id": "FIX-AUTH-VALID", "token": "bearer_valid_user_test_1", "uid": "user_test_1", "httpStatus": 200 },
+    "expired": { "id": "FIX-AUTH-EXPIRED", "token": "bearer_expired", "httpStatus": 401 }
+  },
+  "integrityTokens": {
+    "pass": { "id": "FIX-INTEGRITY-PASS", "token": "integrity_meets_device", "verdict": "MEETS_DEVICE_INTEGRITY", "httpStatus": 200 },
+    "fail": { "id": "FIX-INTEGRITY-FAIL", "token": "integrity_tampered", "verdict": "FAILED", "httpStatus": 403 }
+  }
+}

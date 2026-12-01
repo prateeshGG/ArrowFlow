@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_reduced_motion">Reduced motion</string>
+    <string name="settings_colorblind">Colorblind mode</string>
+    <string name="settings_battery_saver">Battery saver</string>
+    <string name="settings_screen_reader_hints">Screen reader board hints</string>
+    <string name="settings_notifications">Daily notifications</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">हिन्दी (Hindi)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_profile">Profile &amp; Save Progress</string>
+    <string name="settings_restore_purchases">Restore purchases</string>
+    <string name="settings_support">Support &amp; FAQ</string>
+    <string name="settings_licenses">Credits &amp; OSS licenses</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_terms">Terms of Service</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_delete_confirm_title">Delete your account?</string>
+    <string name="settings_delete_confirm_body">This permanently removes your profile, leaderboard scores, and local save data. This action cannot be undone.</string>
+    <string name="settings_delete_confirm_action">Permanently Delete</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_close">Close</string>
+    <string name="settings_profile_title">Profile</string>
+    <string name="settings_display_name">Display name</string>
+    <string name="settings_country">Country code (e.g. IN, US)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_stats_levels">Levels: %1$d</string>
+    <string name="settings_stats_stars">Total stars: %1$d</string>
+    <string name="settings_stats_streak">Best streak: %1$d</string>
+    <string name="settings_faq_body">Q: Why did an arrow bump?\nA: Every cell straight ahead of its head must be empty before it can slide off.\n\nQ: Can I play offline?\nA: Yes! Levels 1-100 and infinite procedural levels work offline, and daily scores queue automatically.</string>
+    <string name="settings_licenses_body">Fonts: Fredoka (SIL OFL 1.1), Inter (SIL OFL 1.1).\nIcons: Material Symbols / Icons Rounded (Apache 2.0).\nLibraries: Kotlin, Jetpack Compose, AndroidX, Hilt, Room, Ktor, Kotlinx Serialization (Apache 2.0).</string>
+    <string name="settings_privacy_body">ArrowFlow collects only minimal gameplay and leaderboard data. No GPS location or contacts are ever accessed.</string>
+    <string name="settings_terms_body">ArrowFlow is provided for personal gameplay. Cheating or tampered daily replays are excluded from leaderboards.</string>
+    <string name="settings_support_email">Support: support@arrowflow.example</string>
+    <string name="settings_toast_saved">Saved!</string>
+    <string name="settings_toast_restored">Purchases restored</string>
+    <string name="settings_toast_deleted">Account and local data deleted</string>
+    <string name="settings_toast_invalid_name">Invalid display name</string>
+    <string name="settings_version_footer">v1.0.0</string>
+</resources>

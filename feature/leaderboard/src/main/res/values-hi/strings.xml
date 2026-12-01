@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_title">लीडरबोर्ड</string>
+    <string name="lb_tab_daily">दैनिक</string>
+    <string name="lb_tab_alltime">सर्वकालिक</string>
+    <string name="lb_scope_global">वैश्विक</string>
+    <string name="lb_scope_country">देश</string>
+    <string name="lb_scope_friends">मित्र</string>
+    <string name="lb_invite_friends">मित्रों को आमंत्रित करें</string>
+    <string name="lb_you_row">आप, #%1$d</string>
+    <string name="lb_offline_message">लीडरबोर्ड के लिए इंटरनेट कनेक्शन आवश्यक है</string>
+    <string name="lb_disabled_message">लीडरबोर्ड अस्थायी रूप से बंद हैं</string>
+    <string name="lb_empty_message">अभी कोई प्रविष्टि नहीं है। पहले बनें!</string>
+    <string name="lb_retry">पुनः प्रयास</string>
+    <string name="lb_friends_title">मित्र</string>
+    <string name="lb_your_code">आपका कोड: %1$s</string>
+    <string name="lb_copy_code">कोड कॉपी करें</string>
+    <string name="lb_share_invite">आमंत्रण लिंक साझा करें</string>
+    <string name="lb_enter_friend_code">मित्र कोड दर्ज करें</string>
+    <string name="lb_add_friend">मित्र जोड़ें</string>
+    <string name="lb_remove">हटाएं</string>
+    <string name="lb_report">रिपोर्ट करें</string>
+    <string name="lb_close">बंद करें</string>
+    <string name="lb_friend_added">मित्र जोड़ा गया!</string>
+    <string name="lb_report_sent">रिपोर्ट सबमिट की गई</string>
+    <string name="lb_code_copied">मित्र कोड कॉपी किया गया</string>
+    <string name="lb_action_failed">अनुरोध पूरा नहीं हो सका</string>
+    <string name="lb_invite_share_text">ऐरोफ़्लो पर मेरे साथ जुड़ें! मेरा मित्र कोड %1$s या लिंक उपयोग करें: %2$s</string>
+</resources>

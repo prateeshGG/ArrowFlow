@@ -1,0 +1,24 @@
+{
+  "id": "fix-analytics-19",
+  "events": [
+    { "name": "app_open", "requiredParams": ["session_id"] },
+    { "name": "tutorial_step", "requiredParams": ["step"] },
+    { "name": "level_start", "requiredParams": ["level", "band", "D"] },
+    { "name": "level_win", "requiredParams": ["level", "stars", "mistakes", "time_ms", "hints"] },
+    { "name": "level_fail", "requiredParams": ["level", "reason"] },
+    { "name": "level_quit", "requiredParams": ["level"] },
+    { "name": "hint_used", "requiredParams": ["level"] },
+    { "name": "undo_used", "requiredParams": ["level"] },
+    { "name": "ad_impression", "requiredParams": ["format", "placement"] },
+    { "name": "rewarded_offered", "requiredParams": ["placement"] },
+    { "name": "rewarded_accepted", "requiredParams": ["placement"] },
+    { "name": "rewarded_completed", "requiredParams": ["placement"] },
+    { "name": "iap_view", "requiredParams": ["source"] },
+    { "name": "iap_purchase", "requiredParams": ["product_id"] },
+    { "name": "daily_start", "requiredParams": ["date_utc"] },
+    { "name": "daily_submit", "requiredParams": ["score", "rank"] },
+    { "name": "streak_update", "requiredParams": ["streak"] },
+    { "name": "share_click", "requiredParams": ["source"] },
+    { "name": "perf_frame_drop", "requiredParams": ["level"] }
+  ]
+}

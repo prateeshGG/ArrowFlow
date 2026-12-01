@@ -1,0 +1,21 @@
+{
+  "id": "fix-lvl-bent-l",
+  "seed": 1003,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    {
+      "id": 1,
+      "cells": [{ "x": 1, "y": 3 }, { "x": 1, "y": 2 }, { "x": 2, "y": 2 }, { "x": 2, "y": 1 }],
+      "dir": "UP"
+    },
+    { "id": 2, "cells": [{ "x": 3, "y": 3 }, { "x": 2, "y": 3 }], "dir": "LEFT" }
+  ],
+  "meta": {
+    "difficulty": 14.0,
+    "chainDepth": 2,
+    "minFreeMoves": 1,
+    "avgFreeMoves": 1.5,
+    "generatorVersion": 1
+  }
+}

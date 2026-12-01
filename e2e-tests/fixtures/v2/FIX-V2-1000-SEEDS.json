@@ -1,0 +1,10 @@
+{
+  "id": "fix-v2-1000-seeds",
+  "totalLevels": 1000,
+  "perBand": 200,
+  "bands": ["TUTORIAL", "EASY", "MEDIUM", "HARD", "EXPERT"],
+  "minGapC": 0.20,
+  "normalBodyStrokeC": 0.44,
+  "denseBodyStrokeC": 0.50,
+  "enforceHardRules42": true
+}

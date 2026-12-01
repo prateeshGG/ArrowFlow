@@ -1,0 +1,16 @@
+{
+  "id": "fix-lvl-invalid-empty-arrow",
+  "seed": 9001,
+  "width": 4,
+  "height": 4,
+  "arrows": [
+    { "id": 1, "cells": [], "dir": "UP" }
+  ],
+  "meta": {
+    "difficulty": 0.0,
+    "chainDepth": 0,
+    "minFreeMoves": 0,
+    "avgFreeMoves": 0.0,
+    "generatorVersion": 1
+  }
+}

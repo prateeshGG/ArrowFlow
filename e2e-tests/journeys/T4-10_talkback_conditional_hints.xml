@@ -1,0 +1,14 @@
+<journey name="T4-10 TalkBack Conditional Board Hints">
+   <description>
+      Verify board arrows do not leak free/blocked solver status when Screen-Reader Board Hints are OFF, then enable hints in Accessibility, verify semantics format, and complete a level.
+   </description>
+   <actions>
+      <action>Open Gameplay board with default Screen-Reader Board Hints OFF</action>
+      <action>Verify board arrow semantics do not expose free or blocked status</action>
+      <action>Open Settings then Accessibility and enable Screen-Reader Board Hints</action>
+      <action>Return to Gameplay board and verify all interactive buttons are at least 48dp</action>
+      <action>Verify board arrows expose arrow, direction, free or blocked semantics</action>
+      <action>Trigger Hint, tap removable arrow, undo once, and finish level</action>
+      <action>Verify Level Complete dialog announces earned stars</action>
+   </actions>
+</journey>

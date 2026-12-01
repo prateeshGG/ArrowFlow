@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_play">PLAY</string>
+    <string name="home_level_n">Level %1$d</string>
+    <string name="home_daily_challenge">Daily Challenge</string>
+    <string name="home_leaderboard">Leaderboard</string>
+    <string name="home_themes">Themes</string>
+    <string name="home_levels_map">Levels Map</string>
+    <string name="home_levels_title">LEVELS</string>
+    <string name="home_challenge_tag">CHALLENGE</string>
+    <string name="home_settings_desc">Settings</string>
+    <string name="home_coins_desc">%1$d coins</string>
+    <string name="home_streak_desc">%1$d day streak</string>
+    <string name="home_band_tutorial">Tutorial</string>
+    <string name="home_band_easy">Easy</string>
+    <string name="home_band_medium">Medium</string>
+    <string name="home_band_hard">Hard</string>
+    <string name="home_band_expert">Expert</string>
+    <string name="home_ad_banner_label">Sponsored banner slot</string>
+    <string name="home_back">Back</string>
+    <string name="home_stars_desc">%1$d stars</string>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "id": "fix-lvl-empty-0",
+  "seed": 1000,
+  "width": 4,
+  "height": 4,
+  "arrows": [],
+  "meta": {
+    "difficulty": 0.0,
+    "chainDepth": 0,
+    "minFreeMoves": 0,
+    "avgFreeMoves": 0.0,
+    "generatorVersion": 1
+  }
+}

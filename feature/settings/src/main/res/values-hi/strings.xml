@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_back">वापस</string>
+    <string name="settings_sound">ध्वनि</string>
+    <string name="settings_haptics">हैप्टिक्स</string>
+    <string name="settings_reduced_motion">कम गति</string>
+    <string name="settings_colorblind">कलरब्लाइंड मोड</string>
+    <string name="settings_battery_saver">बैटरी सेवर</string>
+    <string name="settings_screen_reader_hints">स्क्रीन रीडर बोर्ड संकेत</string>
+    <string name="settings_notifications">दैनिक सूचनाएं</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_hindi">हिन्दी (Hindi)</string>
+    <string name="settings_theme">थीम</string>
+    <string name="settings_profile">प्रोफ़ाइल और प्रगति सहेजें</string>
+    <string name="settings_restore_purchases">खरीदारी पुनर्स्थापित करें</string>
+    <string name="settings_support">सहायता और सामान्य प्रश्न</string>
+    <string name="settings_licenses">क्रेडिट और लाइसेंस</string>
+    <string name="settings_privacy">गोपनीयता नीति</string>
+    <string name="settings_terms">नियम एवं शर्तें</string>
+    <string name="settings_delete_account">खाता हटाएं</string>
+    <string name="settings_delete_confirm_title">अपना खाता हटाएं?</string>
+    <string name="settings_delete_confirm_body">यह आपकी प्रोफ़ाइल, लीडरबोर्ड स्कोर और स्थानीय डेटा को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="settings_delete_confirm_action">स्थायी रूप से हटाएं</string>
+    <string name="settings_cancel">रद्द करें</string>
+    <string name="settings_close">बंद करें</string>
+    <string name="settings_profile_title">प्रोफ़ाइल</string>
+    <string name="settings_display_name">प्रदर्शित नाम</string>
+    <string name="settings_country">देश कोड (जैसे IN, US)</string>
+    <string name="settings_save">सहेजें</string>
+    <string name="settings_stats_levels">स्तर: %1$d</string>
+    <string name="settings_stats_stars">कुल सितारे: %1$d</string>
+    <string name="settings_stats_streak">सर्वश्रेष्ठ स्ट्रीक: %1$d</string>
+    <string name="settings_faq_body">प्र: तीर क्यों टकराया?\nउ: बाहर निकलने के लिए तीर के आगे की पूरी लाइन खाली होनी चाहिए।\n\nप्र: क्या मैं ऑफ़लाइन खेल सकता हूँ?\nउ: हाँ! स्तर 1-100 और अनंत स्तर ऑफ़लाइन काम करते हैं।</string>
+    <string name="settings_licenses_body">फ़ॉन्ट्स: Fredoka (SIL OFL 1.1), Inter (SIL OFL 1.1)।\nआइकन: Material Icons Rounded (Apache 2.0)।</string>
+    <string name="settings_privacy_body">ऐरोफ़्लो केवल न्यूनतम गेमप्ले डेटा एकत्र करता है। कोई GPS या संपर्क डेटा कभी एक्सेस नहीं किया जाता।</string>
+    <string name="settings_terms_body">ऐरोफ़्लो व्यक्तिगत मनोरंजन के लिए है। छेड़छाड़ किए गए स्कोर हटा दिए जाते हैं।</string>
+    <string name="settings_support_email">सहायता: support@arrowflow.example</string>
+    <string name="settings_toast_saved">सहेजा गया!</string>
+    <string name="settings_toast_restored">खरीदारी पुनर्स्थापित हो गई</string>
+    <string name="settings_toast_deleted">खाता और स्थानीय डेटा हटा दिया गया</string>
+    <string name="settings_toast_invalid_name">अमान्य नाम</string>
+    <string name="settings_version_footer">v1.0.0</string>
+</resources>

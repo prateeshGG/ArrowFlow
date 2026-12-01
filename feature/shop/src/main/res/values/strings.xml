@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_title">Shop</string>
+    <string name="shop_themes_title">Themes</string>
+    <string name="shop_tab_store">Store</string>
+    <string name="shop_tab_themes">Themes</string>
+    <string name="shop_best_value">BEST VALUE</string>
+    <string name="shop_starter_pack">Starter Pack</string>
+    <string name="shop_remove_ads">Remove Ads</string>
+    <string name="shop_arrow_pass">Arrow Pass</string>
+    <string name="shop_arrow_pass_sub">Coming in v1.1 • Preview</string>
+    <string name="shop_boosters">Boosters</string>
+    <string name="shop_hint_with_coins">1 Hint (%1$d coins)</string>
+    <string name="shop_undo_with_coins">1 Undo (%1$d coins)</string>
+    <string name="shop_owned">Owned</string>
+    <string name="shop_restore">Restore purchases</string>
+    <string name="shop_iap_disabled">Store purchases are temporarily disabled</string>
+    <string name="shop_theme_preview">PREVIEW</string>
+    <string name="shop_theme_equipped">Equipped</string>
+    <string name="shop_theme_equip">Equip</string>
+    <string name="shop_theme_unlock_coins">%1$d coins</string>
+    <string name="shop_theme_classic_paper">Classic Paper</string>
+    <string name="shop_theme_midnight">Midnight</string>
+    <string name="shop_theme_sunset">Sunset</string>
+    <string name="shop_theme_forest">Forest</string>
+    <string name="shop_theme_ocean">Ocean</string>
+    <string name="shop_theme_mono">Mono</string>
+    <string name="shop_coins_desc">%1$d coins</string>
+    <string name="shop_purchase_ok">Purchase applied!</string>
+    <string name="shop_restore_ok">Purchases restored</string>
+    <string name="shop_not_enough_coins">Not enough coins</string>
+    <string name="shop_close">Close</string>
+    <string name="shop_arrow_pass_v11_note">Arrow Pass subscriptions launch in v1.1. Core ad-free and themes are available now.</string>
+</resources>

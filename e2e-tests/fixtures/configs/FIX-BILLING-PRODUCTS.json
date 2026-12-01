@@ -1,0 +1,54 @@
+{
+  "id": "fix-billing-products",
+  "products": [
+    {
+      "productId": "remove_ads",
+      "type": "REMOVE_ADS",
+      "consumable": false,
+      "priceInr": 149,
+      "priceUsd": 2.99,
+      "validPurchaseToken": "tok_valid_rmads",
+      "forgedPurchaseToken": "tok_forged_invalid"
+    },
+    {
+      "productId": "starter_pack",
+      "type": "STARTER_PACK",
+      "consumable": false,
+      "minUnlockLevel": 10,
+      "hasFakeCountdown": false,
+      "grantsRemoveAds": true,
+      "grantsHints": 5,
+      "grantsUndos": 5,
+      "grantsThemeId": "midnight_neon"
+    },
+    {
+      "productId": "hint_pack_small",
+      "type": "HINT_PACK_SMALL",
+      "consumable": true,
+      "grantsHints": 5,
+      "supportsPendingUpi": true
+    },
+    {
+      "productId": "undo_pack_small",
+      "type": "UNDO_PACK_SMALL",
+      "consumable": true,
+      "grantsUndos": 5
+    },
+    {
+      "productId": "theme_pack",
+      "type": "THEME_PACK",
+      "consumable": false,
+      "cosmeticOnly": true
+    }
+  ],
+  "deferredV11Subscription": {
+    "productId": "arrow_pass_v1_1_gated",
+    "activeInV1": false,
+    "tiers": ["WEEKLY", "MONTHLY", "ANNUAL"]
+  },
+  "refundTransition": {
+    "initialState": "PURCHASED",
+    "postVoidState": "VOIDED",
+    "revokesEntitlements": true
+  }
+}

@@ -1,0 +1,18 @@
+<journey name="T4-01 First Launch Tutorial and Interstitial Gating">
+   <description>
+      Cold launch ArrowFlow with fresh state, complete neutral 13+ age gate, UMP consent, 3 hand-authored tutorials within 10s, verify post-win notification timing, and verify out-of-hearts recovery + interstitial gating at level 6.
+   </description>
+   <actions>
+      <action>Cold launch ArrowFlow with cleared app data</action>
+      <action>Verify Splash screen with dark midnight background and mint arrow logo appears</action>
+      <action>Confirm age 13+ on neutral age screen and tap Continue</action>
+      <action>Verify UMP consent sheet displays Consent, Manage options, and Do not consent equally</action>
+      <action>Tap Consent and verify 4x4 Tutorial 1 board is interactive within 10 seconds</action>
+      <action>Complete Tutorial Levels 1, 2, and 3</action>
+      <action>Verify notification permission sheet appears only after first win, not on launch</action>
+      <action>Advance to Campaign Level 6 in Session 2 and make 3 blocked taps</action>
+      <action>Verify Out of Hearts dialog appears with calm tone and no countdown pressure</action>
+      <action>Tap Watch ad for +1 heart and clear remaining arrows to win Level 6</action>
+      <action>Verify Level Complete dialog shows 1 star and respects interstitial cadence rules</action>
+   </actions>
+</journey>

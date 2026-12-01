@@ -1,0 +1,16 @@
+{
+  "id": "fix-tap-tampered-fast-50ms",
+  "targetLevelId": "fix-lvl-trap-chain",
+  "taps": [
+    { "tMs": 200, "arrowId": 2 },
+    { "tMs": 250, "arrowId": 1 },
+    { "tMs": 300, "arrowId": 3 }
+  ],
+  "expected": {
+    "won": true,
+    "lost": false,
+    "mistakes": 0,
+    "stars": 3,
+    "httpStatusRange": [400, 422]
+  }
+}

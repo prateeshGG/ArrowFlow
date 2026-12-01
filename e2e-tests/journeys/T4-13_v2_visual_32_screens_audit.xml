@@ -1,0 +1,12 @@
+<journey name="T4-13 UI v2 Visual and 32-Screen Audit">
+   <description>
+      Walk core ArrowFlow screens under ArrowFlowTheme dark tokens, verify clean-tube arrows with >= 0.20c gap, Section 6 component usage, contrast >= 4.5:1, and zero ad-over-board overlap.
+   </description>
+   <actions>
+      <action>Verify dark midnight background #0E1030 on Home and Gameplay screens</action>
+      <action>Verify CandyButton, RoundIconButton, LevelPill, HeartsRow, CoinPill, and BottomNav render cleanly</action>
+      <action>Open Gameplay board and verify no banner or ad overlay intersects ArrowBoard</action>
+      <action>Open 7x7 and 12x12 boards and verify uniform solid-color arrows with visible dark gaps</action>
+      <action>Verify all 32 v2 screens are reachable without crash</action>
+   </actions>
+</journey>

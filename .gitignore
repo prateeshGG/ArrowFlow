@@ -1,0 +1,33 @@
+# Gradle & Kotlin
+.gradle/
+**/build/
+build/
+.kotlin/
+out/
+
+# Local environment & secrets
+local.properties
+*.keystore
+*.jks
+*.p12
+google-services.json
+firebase-adminsdk-*.json
+.env
+.env.*
+
+# IDE & OS
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+captures/
+*.hprof
+*.log
+
+# Property-based testing & E2E artifacts
+.jqwik-database
+e2e-tests/build/
+e2e-tests/journeys/reports/*.md
+e2e-tests/journeys/reports/*.png

@@ -1,0 +1,19 @@
+{
+  "id": "fix-lvl-deadlock-cycle",
+  "seed": 1006,
+  "width": 5,
+  "height": 5,
+  "arrows": [
+    { "id": 1, "cells": [{ "x": 0, "y": 2 }, { "x": 1, "y": 2 }], "dir": "RIGHT" },
+    { "id": 2, "cells": [{ "x": 3, "y": 3 }, { "x": 3, "y": 2 }], "dir": "UP" },
+    { "id": 3, "cells": [{ "x": 4, "y": 0 }, { "x": 3, "y": 0 }], "dir": "LEFT" },
+    { "id": 4, "cells": [{ "x": 1, "y": 0 }, { "x": 1, "y": 1 }], "dir": "DOWN" }
+  ],
+  "meta": {
+    "difficulty": 99.0,
+    "chainDepth": 4,
+    "minFreeMoves": 0,
+    "avgFreeMoves": 0.0,
+    "generatorVersion": 1
+  }
+}

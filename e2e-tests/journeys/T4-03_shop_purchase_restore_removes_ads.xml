@@ -1,0 +1,14 @@
+<journey name="T4-03 Shop Purchase Restore and Remove Ads">
+   <description>
+      Reach Level 10, inspect Shop and Starter Pack (no fake countdown, no v1 subscription CTA), purchase Remove Ads, verify banners/interstitials disappear, clear local cache, restore purchases, and verify refund revocation.
+   </description>
+   <actions>
+      <action>Open Shop tab after reaching Level 10</action>
+      <action>Verify Starter Pack shows contents, discounted price, close button, and no fake countdown</action>
+      <action>Verify Arrow Pass subscription CTA is absent in v1 default Shop</action>
+      <action>Tap Remove Ads CandyButton and complete purchase</action>
+      <action>Verify Home and Level Complete screens hide adaptive banner ads</action>
+      <action>Clear local entitlement cache and tap Restore Purchases in Shop</action>
+      <action>Verify Remove Ads entitlement is restored cleanly</action>
+   </actions>
+</journey>

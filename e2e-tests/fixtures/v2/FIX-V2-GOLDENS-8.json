@@ -1,0 +1,13 @@
+{
+  "id": "fix-v2-goldens-8",
+  "scenarios": [
+    { "index": 1, "name": "empty_4x4", "fixture": "FIX-LVL-EMPTY-0.json", "debugOverlay": true, "colorblind": false, "reducedMotion": false },
+    { "index": 2, "name": "sample_7x7", "fixture": "FIX-V2-7X7-SAMPLE.json", "debugOverlay": true, "colorblind": false, "reducedMotion": false },
+    { "index": 3, "name": "dense_12x12", "fixture": "FIX-V2-12X12-DENSE.json", "debugOverlay": true, "colorblind": false, "reducedMotion": false },
+    { "index": 4, "name": "expert_24x24", "fixture": "FIX-LVL-250-EXPERT.json", "debugOverlay": false, "colorblind": false, "reducedMotion": false },
+    { "index": 5, "name": "colorblind_mode", "fixture": "FIX-V2-7X7-SAMPLE.json", "debugOverlay": false, "colorblind": true, "reducedMotion": false },
+    { "index": 6, "name": "reduced_motion", "fixture": "FIX-LVL-TRAP-CHAIN.json", "debugOverlay": false, "colorblind": false, "reducedMotion": true },
+    { "index": 7, "name": "bump_state", "fixture": "FIX-LVL-TRAP-CHAIN.json", "debugOverlay": false, "colorblind": false, "reducedMotion": false },
+    { "index": 8, "name": "hint_state", "fixture": "FIX-LVL-TRAP-CHAIN.json", "debugOverlay": false, "colorblind": false, "reducedMotion": false }
+  ]
+}

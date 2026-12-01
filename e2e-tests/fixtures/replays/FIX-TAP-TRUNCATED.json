@@ -1,0 +1,14 @@
+{
+  "id": "fix-tap-truncated",
+  "targetLevelId": "fix-lvl-mini-clear",
+  "taps": [
+    { "tMs": 350, "arrowId": 1 }
+  ],
+  "expected": {
+    "won": false,
+    "lost": false,
+    "mistakes": 0,
+    "stars": 0,
+    "httpStatusRange": [400, 422]
+  }
+}

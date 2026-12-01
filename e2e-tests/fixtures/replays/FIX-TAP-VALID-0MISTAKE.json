@@ -1,0 +1,16 @@
+{
+  "id": "fix-tap-valid-0mistake",
+  "targetLevelId": "fix-lvl-trap-chain",
+  "taps": [
+    { "tMs": 400, "arrowId": 2 },
+    { "tMs": 950, "arrowId": 1 },
+    { "tMs": 1500, "arrowId": 3 }
+  ],
+  "expected": {
+    "won": true,
+    "lost": false,
+    "mistakes": 0,
+    "stars": 3,
+    "httpStatusRange": [200, 299]
+  }
+}

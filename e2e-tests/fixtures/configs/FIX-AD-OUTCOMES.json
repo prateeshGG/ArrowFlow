@@ -1,0 +1,9 @@
+{
+  "id": "fix-ad-outcomes",
+  "placements": ["HINT", "UNDO", "EXTRA_LIFE", "DOUBLE_REWARD", "STREAK_FREEZE", "THEME_PREVIEW"],
+  "outcomes": [
+    { "id": "FIX-AD-COMPLETED", "outcome": "Completed", "grantsReward": true },
+    { "id": "FIX-AD-NOFILL", "outcome": "Failed(NoFill)", "grantsReward": false },
+    { "id": "FIX-AD-EARLY-CLOSE", "outcome": "DismissedEarly", "grantsReward": false }
+  ]
+}

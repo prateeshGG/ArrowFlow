@@ -1,0 +1,11 @@
+{
+  "id": "fix-v2-colorblind-marks",
+  "pairs": [
+    { "index": 0, "tailMark": "DOT", "linePattern": "SOLID", "hex": "#1F4E8C", "tag": "cb-blue" },
+    { "index": 1, "tailMark": "RING", "linePattern": "DASHED", "hex": "#7C3AED", "tag": "cb-purple" },
+    { "index": 2, "tailMark": "SQUARE", "linePattern": "DOTTED", "hex": "#E8641B", "tag": "cb-orange" },
+    { "index": 3, "tailMark": "DIAMOND", "linePattern": "DASH_DOT", "hex": "#34A89A", "tag": "cb-teal" },
+    { "index": 4, "tailMark": "BAR", "linePattern": "LONG_DASH", "hex": "#F472B6", "tag": "cb-pink" },
+    { "index": 5, "tailMark": "TRIANGLE", "linePattern": "DOUBLE_DOT", "hex": "#FCE36D", "tag": "cb-yellow" }
+  ]
+}

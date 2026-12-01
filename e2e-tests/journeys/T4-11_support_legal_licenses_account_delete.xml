@@ -1,0 +1,14 @@
+<journey name="T4-11 Support Legal Licenses and Account Deletion">
+   <description>
+      Navigate Settings to Support/FAQ, Legal (Privacy, Terms, OSS + SIL OFL font and icon licenses), validate feedback form, and trigger Account Deletion while online.
+   </description>
+   <actions>
+      <action>Open Settings and navigate to Legal</action>
+      <action>Verify Fredoka or Baloo 2, Inter SIL OFL, and icon licenses are listed</action>
+      <action>Navigate to Support and FAQ and tap Submit with blank feedback</action>
+      <action>Verify blank feedback is rejected with validation message</action>
+      <action>Enter valid feedback with device-info consent checked and submit</action>
+      <action>Navigate to Account and sign-in and trigger Delete account</action>
+      <action>Verify confirmation completes and local profile resets cleanly</action>
+   </actions>
+</journey>

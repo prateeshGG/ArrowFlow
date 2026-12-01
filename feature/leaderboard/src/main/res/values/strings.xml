@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_title">Leaderboard</string>
+    <string name="lb_tab_daily">Daily</string>
+    <string name="lb_tab_alltime">All-Time</string>
+    <string name="lb_scope_global">Global</string>
+    <string name="lb_scope_country">Country</string>
+    <string name="lb_scope_friends">Friends</string>
+    <string name="lb_invite_friends">Invite friends</string>
+    <string name="lb_you_row">You, #%1$d</string>
+    <string name="lb_offline_message">Leaderboard needs a connection</string>
+    <string name="lb_disabled_message">Leaderboards are temporarily paused</string>
+    <string name="lb_empty_message">No entries yet. Be the first!</string>
+    <string name="lb_retry">Retry</string>
+    <string name="lb_friends_title">Friends</string>
+    <string name="lb_your_code">Your code: %1$s</string>
+    <string name="lb_copy_code">Copy code</string>
+    <string name="lb_share_invite">Share invite link</string>
+    <string name="lb_enter_friend_code">Enter friend code</string>
+    <string name="lb_add_friend">Add friend</string>
+    <string name="lb_remove">Remove</string>
+    <string name="lb_report">Report</string>
+    <string name="lb_close">Close</string>
+    <string name="lb_friend_added">Friend added!</string>
+    <string name="lb_report_sent">Report submitted</string>
+    <string name="lb_code_copied">Friend code copied</string>
+    <string name="lb_action_failed">Unable to complete request</string>
+    <string name="lb_invite_share_text">Join me on ArrowFlow! Use my friend code %1$s or link: %2$s</string>
+</resources>

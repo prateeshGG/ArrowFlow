@@ -1,0 +1,7 @@
+{
+  "id": "fix-a11y-pseudo-rtl",
+  "pseudoLocales": ["en-XA", "ar-XB"],
+  "maxFontScale": 2.0,
+  "minTouchTargetDp": 48,
+  "rtlPreservesBoardCoordinates": true
+}

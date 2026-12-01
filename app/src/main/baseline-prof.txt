@@ -1,0 +1,8 @@
+Lcom/arrowflow/app/**;
+Lcom/arrowflow/feature/home/**;
+Lcom/arrowflow/feature/game/**;
+Lcom/arrowflow/feature/onboarding/**;
+Lcom/arrowflow/core/designsystem/**;
+Lcom/arrowflow/core/engine/**;
+Landroidx/compose/runtime/**;
+Landroidx/compose/ui/**;

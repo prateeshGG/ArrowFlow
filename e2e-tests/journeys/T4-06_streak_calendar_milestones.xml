@@ -1,0 +1,13 @@
+<journey name="T4-06 Streak Calendar Freeze and Milestones">
+   <description>
+      Verify Daily Challenge countdown ignores device clock tampering, Streak Freeze protects 1 missed day, Streak Calendar renders trophies, and Day 3 Milestone reward claims once.
+   </description>
+   <actions>
+      <action>Complete Daily Challenge on UTC Day 1 and Day 2</action>
+      <action>Advance device local clock by 72 hours while server time stays on Day 2</action>
+      <action>Verify Daily Challenge screen keeps server UTC date and seed</action>
+      <action>Open Streak Calendar and verify completed day cells show trophies</action>
+      <action>Use Streak Freeze across Day 3 and complete Day 4</action>
+      <action>Verify Milestone reward dialog opens for 3-day streak and Claim grants reward once</action>
+   </actions>
+</journey>
