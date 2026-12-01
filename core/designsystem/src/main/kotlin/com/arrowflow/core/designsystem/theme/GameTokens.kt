@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Shared design system foundations from *Design System (Short): Critter Gates and ArrowFlow*.
+ * Shared design system foundations from *Design System (Short)* and *ArrowFlow UI Alignment*.
  */
 public object GameTokens {
     public object Spacing {
@@ -37,7 +37,7 @@ public object GameTokens {
         public val secondaryButtonHeight: Dp = 48.dp
         public val chipHeight: Dp = 36.dp
         public val listRowHeight: Dp = 64.dp
-        public val bottomTabBarHeight: Dp = 64.dp
+        public val bottomTabBarHeight: Dp = 72.dp
         public val topBarHeight: Dp = 56.dp
         public val popupMaxWidth: Dp = 360.dp
         public val contentMaxWidth: Dp = 600.dp
@@ -46,6 +46,9 @@ public object GameTokens {
         public val toggleHeight: Dp = 32.dp
         public val bannerHeight: Dp = 48.dp
         public val iconDefault: Dp = 24.dp
+        public val navIconSize: Dp = 32.dp
+        public val navBadgeDotSize: Dp = 10.dp
+        public val emptyStateIconSize: Dp = 120.dp
     }
 
     public object Elevation {
@@ -56,6 +59,7 @@ public object GameTokens {
 
     public object Motion {
         public const val MICRO_MS: Int = 100
+        public const val NAV_SELECT_MS: Int = 120
         public const val STANDARD_MS: Int = 200
         public const val POPUP_IN_MS: Int = 240
         public const val POPUP_OUT_MS: Int = 180
@@ -66,6 +70,7 @@ public object GameTokens {
         public const val COUNT_UP_MS: Int = 500
         public const val TOAST_MS: Long = 2500L
         public const val PRESSED_SCALE: Float = 0.97f
+        public const val NAV_SELECT_SCALE: Float = 1.08f
         public const val SUCCESS_POP_SCALE: Float = 1.08f
         public const val POPUP_OVERSHOOT: Float = 1.04f
     }

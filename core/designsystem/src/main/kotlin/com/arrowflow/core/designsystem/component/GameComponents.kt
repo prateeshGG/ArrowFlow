@@ -1,5 +1,6 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -10,12 +11,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,8 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,7 +34,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -46,37 +47,226 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
+import com.arrowflow.core.designsystem.theme.DisplayFontFamily
 import com.arrowflow.core.designsystem.theme.GameTokens
 
 private const val DOT_GRID_SPACING_DP = 24f
-private const val DOT_GRID_RADIUS_DP = 1.6f
+private const val DOT_GRID_RADIUS_DP = 1.5f
 private const val PROGRESS_TRACK_ALPHA = 0.15f
 private const val HIGHLIGHT_ROW_ALPHA = 0.14f
 
+/**
+ * Canonical dotted paper background (UI Alignment §3):
+ * Draws dots on a 24dp grid (radius 1.5dp, theme `gridDot` color) cached via `drawWithCache`
+ * so it never allocates or costs frames during recomposition.
+ */
+@Composable
+public fun PaperBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    val dotColor = colors.gridDot
+    val bgColor = colors.bg
+    Box(
+        modifier =
+            modifier
+                .background(bgColor)
+                .drawWithCache {
+                    val step = DOT_GRID_SPACING_DP.dp.toPx()
+                    val radius = DOT_GRID_RADIUS_DP.dp.toPx()
+                    var cachedSize = Size.Zero
+                    var points = emptyList<Offset>()
+                    onDrawBehind {
+                        if (size != cachedSize) {
+                            cachedSize = size
+                            val maxWidth = size.width
+                            val maxHeight = size.height
+                            points =
+                                buildList {
+                                    var y = step / 2f
+                                    while (y < maxHeight) {
+                                        var x = step / 2f
+                                        while (x < maxWidth) {
+                                            add(Offset(x, y))
+                                            x += step
+                                        }
+                                        y += step
+                                    }
+                                }
+                        }
+                        for (pt in points) {
+                            drawCircle(color = dotColor, radius = radius, center = pt)
+                        }
+                    }
+                },
+        content = content,
+    )
+}
+
+/**
+ * Backwards-compatible alias for [PaperBackground].
+ */
 @Composable
 public fun DotGridBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    PaperBackground(modifier = modifier, content = content)
+}
+
+/**
+ * Centered Fredoka Bold 32sp screen title (UI Alignment §4).
+ */
+@Composable
+public fun ScreenTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = text,
+        color = ArrowFlowTheme.colors.navInk,
+        style =
+            MaterialTheme.typography.displayMedium.copy(
+                fontFamily = DisplayFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 32.sp,
+                lineHeight = 38.sp,
+            ),
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Full-width amber offline banner matching `daily challenge offline.png` (UI Alignment §4):
+ * 48dp tall, amber `#FECB79`, brown text `#6B3F0B` 16sp, one line.
+ */
+@Composable
+public fun OfflineBanner(
+    message: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = ArrowFlowTheme.colors
-    Box(modifier = modifier.background(colors.bg)) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = DOT_GRID_SPACING_DP.dp.toPx()
-            val radius = DOT_GRID_RADIUS_DP.dp.toPx()
-            var y = step / 2f
-            while (y < size.height) {
-                var x = step / 2f
-                while (x < size.width) {
-                    drawCircle(color = colors.gridDot, radius = radius, center = Offset(x, y))
-                    x += step
-                }
-                y += step
-            }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = GameTokens.Sizes.bannerHeight)
+                    .background(colors.offlineBannerBg)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = message,
+                color = colors.offlineBannerText,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
-        content()
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(colors.offlineBannerBorder),
+        )
+    }
+}
+
+/**
+ * Pending upload pill chip matching `daily challenge offline.png` (UI Alignment §4):
+ * 36dp pill, 2dp amber outline, light amber fill, upload icon + text.
+ */
+@Composable
+public fun PendingUploadChip(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ArrowFlowTheme.colors
+    val shape = RoundedCornerShape(GameTokens.Radius.pill)
+    Row(
+        modifier =
+            modifier
+                .defaultMinSize(minHeight = GameTokens.Sizes.chipHeight)
+                .clip(shape)
+                .background(colors.offlineBannerBg, shape)
+                .border(BorderStroke(2.dp, colors.offlineBannerBorder), shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ArrowFlowIcon(
+            resId = ArrowFlowIconRes.UploadPending,
+            contentDescription = null,
+            size = 18.dp,
+        )
+        Text(
+            text = label,
+            color = colors.offlineBannerText,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * Canonical empty/offline state matching `daily challenge offline.png` (UI Alignment §4):
+ * 120dp illustrated icon, one line in `#816360` 18sp SemiBold, coral retry button below.
+ */
+@Composable
+public fun GameEmptyState(
+    message: String,
+    @DrawableRes iconRes: Int = ArrowFlowIconRes.CloudOff,
+    actionLabel: String? = null,
+    onActionClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ArrowFlowTheme.colors
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ArrowFlowIcon(
+            resId = iconRes,
+            contentDescription = null,
+            size = GameTokens.Sizes.emptyStateIconSize,
+        )
+        Text(
+            text = message,
+            color = colors.emptyStateText,
+            style =
+                MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 18.sp,
+                ),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (actionLabel != null && onActionClick != null) {
+            CandyButton(
+                text = actionLabel,
+                onClick = onActionClick,
+                variant = CandyButtonVariant.DANGER,
+                modifier = Modifier.width(156.dp),
+            )
+        }
     }
 }
 
@@ -88,6 +278,7 @@ public fun GameButton(
     enabled: Boolean = true,
     isLoading: Boolean = false,
     leadingIcon: ImageVector? = null,
+    @DrawableRes leadingIconRes: Int? = null,
     contentDescription: String? = null,
 ) {
     CandyButton(
@@ -98,6 +289,7 @@ public fun GameButton(
         enabled = enabled,
         isLoading = isLoading,
         leadingIcon = leadingIcon,
+        leadingIconRes = leadingIconRes,
         contentDescription = contentDescription,
     )
 }
@@ -118,6 +310,7 @@ public fun RewardButton(
         variant = CandyButtonVariant.REWARD,
         enabled = enabled,
         isLoading = isLoading,
+        leadingIconRes = ArrowFlowIconRes.PlayReward,
         contentDescription = contentDescription,
     )
 }
@@ -129,6 +322,7 @@ public fun GameSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    @DrawableRes leadingIconRes: Int? = null,
     contentDescription: String? = null,
 ) {
     CandyButton(
@@ -138,6 +332,7 @@ public fun GameSecondaryButton(
         variant = CandyButtonVariant.SECONDARY,
         enabled = enabled,
         leadingIcon = leadingIcon,
+        leadingIconRes = leadingIconRes,
         contentDescription = contentDescription,
     )
 }
@@ -232,9 +427,9 @@ public fun GameChip(
 ) {
     val colors = ArrowFlowTheme.colors
     val shape = RoundedCornerShape(GameTokens.Radius.pill)
-    val bg = if (selected) colors.ctaPrimary else colors.surface
-    val fg = if (selected) colors.onPrimaryButton else colors.textMuted
-    val border = if (selected) colors.ctaPrimary else colors.boardBorder
+    val bg = if (selected) colors.primaryButtonFill else colors.surface
+    val fg = if (selected) colors.onPrimaryButton else colors.navInk
+    val border = if (selected) colors.primaryButtonLip else colors.boardBorder
 
     Box(
         modifier =
@@ -244,7 +439,7 @@ public fun GameChip(
                     minHeight = GameTokens.Sizes.chipHeight,
                 ).clip(shape)
                 .background(bg, shape)
-                .border(BorderStroke(1.5.dp, border), shape)
+                .border(BorderStroke(2.dp, border), shape)
                 .clickable(role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -263,7 +458,7 @@ public fun GameChip(
 public fun GameProgress(
     progress: Float,
     modifier: Modifier = Modifier,
-    fillColor: Color = ArrowFlowTheme.colors.ctaPrimary,
+    fillColor: Color = ArrowFlowTheme.colors.primaryButtonFill,
 ) {
     val colors = ArrowFlowTheme.colors
     val shape = RoundedCornerShape(GameTokens.Radius.pill)
@@ -276,7 +471,7 @@ public fun GameProgress(
                 .height(GameTokens.Sizes.progressBarHeight)
                 .clip(shape)
                 .background(colors.textPrimary.copy(alpha = PROGRESS_TRACK_ALPHA), shape)
-                .border(BorderStroke(1.dp, colors.boardBorder), shape),
+                .border(BorderStroke(1.5.dp, colors.boardBorder), shape),
     ) {
         if (clamped > 0f) {
             Box(
@@ -303,8 +498,8 @@ public fun GameRow(
 ) {
     val colors = ArrowFlowTheme.colors
     val shape = RoundedCornerShape(GameTokens.Radius.md)
-    val bg = if (highlighted) colors.ctaPrimary.copy(alpha = HIGHLIGHT_ROW_ALPHA) else colors.surface
-    val border = if (highlighted) colors.ctaPrimary else colors.boardBorder
+    val bg = if (highlighted) colors.primaryButtonFill.copy(alpha = HIGHLIGHT_ROW_ALPHA) else colors.surface
+    val border = if (highlighted) colors.primaryButtonFill else colors.boardBorder
 
     Row(
         modifier =
@@ -313,7 +508,7 @@ public fun GameRow(
                 .defaultMinSize(minHeight = GameTokens.Sizes.listRowHeight)
                 .clip(shape)
                 .background(bg, shape)
-                .border(BorderStroke(1.dp, border), shape)
+                .border(BorderStroke(1.5.dp, border), shape)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -322,7 +517,7 @@ public fun GameRow(
         if (leading != null) {
             leading()
         }
-        androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 color = colors.textPrimary,
@@ -352,7 +547,7 @@ public fun GameToggle(
     onCheckedChange: (Boolean) -> Unit,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    activeColor: Color = ArrowFlowTheme.colors.ctaPrimary,
+    activeColor: Color = ArrowFlowTheme.colors.primaryButtonFill,
 ) {
     val colors = ArrowFlowTheme.colors
     val motion = ArrowFlowTheme.motion
@@ -397,7 +592,8 @@ public fun GameToggle(
 public fun GameBanner(
     message: String,
     modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Rounded.WarningAmber,
+    icon: ImageVector? = null,
+    @DrawableRes iconRes: Int = ArrowFlowIconRes.Warning,
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null,
 ) {
@@ -409,28 +605,36 @@ public fun GameBanner(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = GameTokens.Sizes.bannerHeight)
                 .clip(shape)
-                .background(colors.bannerBg, shape)
-                .border(BorderStroke(1.dp, colors.ctaReward), shape)
+                .background(colors.offlineBannerBg, shape)
+                .border(BorderStroke(2.dp, colors.offlineBannerBorder), shape)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colors.onRewardButton,
-            modifier = Modifier.size(20.dp),
-        )
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = colors.offlineBannerText,
+                modifier = Modifier.size(20.dp),
+            )
+        } else {
+            ArrowFlowIcon(
+                resId = iconRes,
+                contentDescription = null,
+                size = 22.dp,
+            )
+        }
         Text(
             text = message,
-            color = colors.onRewardButton,
-            style = MaterialTheme.typography.bodyMedium,
+            color = colors.offlineBannerText,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             modifier = Modifier.weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (actionLabel != null && onActionClick != null) {
-            GameTextButton(text = actionLabel, onClick = onActionClick, color = colors.ctaPrimary)
+            GameTextButton(text = actionLabel, onClick = onActionClick, color = colors.navSelected)
         }
     }
 }
@@ -471,11 +675,11 @@ public fun ArrowFlowWordmark(
         Text(
             text = title,
             style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-            color = colors.textPrimary,
+            color = colors.navInk,
         )
         Spacer(modifier = Modifier.width(6.dp))
         Canvas(modifier = Modifier.size(28.dp)) {
-            val accent = palette.arrowTokens.getOrNull(2)?.fill ?: colors.danger
+            val accent = palette.arrowTokens.getOrNull(2)?.fill ?: colors.dangerCoral
             val stroke = size.minDimension * 0.20f
             val path =
                 Path().apply {

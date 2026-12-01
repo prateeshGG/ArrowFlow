@@ -31,4 +31,17 @@
     <string name="shop_not_enough_coins">Not enough coins</string>
     <string name="shop_close">Close</string>
     <string name="shop_arrow_pass_v11_note">Arrow Pass subscriptions launch in v1.1. Core ad-free and themes are available now.</string>
+    <string name="arrow_pass_upgrade_heading">UPGRADE TO PASS</string>
+    <string name="arrow_pass_benefit_no_ads">No ads</string>
+    <string name="arrow_pass_benefit_hints">Daily bonus hints</string>
+    <string name="arrow_pass_benefit_themes">Exclusive themes</string>
+    <string name="arrow_pass_benefit_shield">Streak shield every week</string>
+    <string name="arrow_pass_weekly">Weekly</string>
+    <string name="arrow_pass_monthly">Monthly</string>
+    <string name="arrow_pass_yearly">Yearly</string>
+    <string name="arrow_pass_popular">POPULAR</string>
+    <string name="arrow_pass_save">SAVE 58%</string>
+    <string name="arrow_pass_start_trial">Start 3-day free trial</string>
+    <string name="arrow_pass_cancel_note">Cancel anytime in Google Play. Renews automatically.</string>
+    <string name="arrow_pass_try_free">TRY FREE</string>
 </resources>

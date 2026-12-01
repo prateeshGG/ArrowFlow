@@ -19,4 +19,28 @@
     <string name="home_ad_banner_label">Sponsored banner slot</string>
     <string name="home_back">Back</string>
     <string name="home_stars_desc">%1$d stars</string>
+    <string name="home_profile_desc">Profile</string>
+    <string name="home_missions">Missions</string>
+    <string name="home_daily_rewards">Daily Rewards</string>
+    <string name="home_close">Close</string>
+    <string name="home_chest_desc">Reward chest</string>
+    <string name="daily_rewards_title">Daily Rewards</string>
+    <string name="daily_rewards_day_n">Day %1$d</string>
+    <string name="daily_rewards_claim">Claim</string>
+    <string name="daily_rewards_claimed">Claimed today</string>
+    <string name="daily_rewards_claim_double">Claim x2 (Watch ad)</string>
+    <string name="challenge_level_title">Challenge Level %1$d</string>
+    <string name="challenge_level_big_board">Big board • Perfect clear = 3 stars bonus</string>
+    <string name="challenge_level_reward">Reward: 150 coins and a theme piece</string>
+    <string name="challenge_level_start">Start</string>
+    <string name="challenge_level_not_now">Not now</string>
+    <string name="missions_resets_in">Resets in %1$s</string>
+    <string name="missions_clear_5">Clear 5 levels</string>
+    <string name="missions_perfect_clear">Win a level with no mistakes</string>
+    <string name="missions_finish_daily">Finish today\'s Daily Challenge</string>
+    <string name="missions_claim">Claim</string>
+    <string name="missions_claimed">Claimed</string>
+    <string name="missions_bonus_chest">Bonus Chest</string>
+    <string name="missions_claim_chest">Open Bonus Chest (+150)</string>
+    <string name="missions_chest_progress">%1$d/%2$d Missions Claimed</string>
 </resources>

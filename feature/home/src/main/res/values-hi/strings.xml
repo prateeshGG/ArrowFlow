@@ -19,4 +19,28 @@
     <string name="home_ad_banner_label">प्रायोजित बैनर स्थान</string>
     <string name="home_back">वापस</string>
     <string name="home_stars_desc">%1$d सितारे</string>
+    <string name="home_profile_desc">प्रोफ़ाइल</string>
+    <string name="home_missions">मिशन</string>
+    <string name="home_daily_rewards">दैनिक पुरस्कार</string>
+    <string name="home_close">बंद करें</string>
+    <string name="home_chest_desc">पुरस्कार संदूक</string>
+    <string name="daily_rewards_title">दैनिक पुरस्कार</string>
+    <string name="daily_rewards_day_n">दिन %1$d</string>
+    <string name="daily_rewards_claim">दावा करें</string>
+    <string name="daily_rewards_claimed">आज दावा किया गया</string>
+    <string name="daily_rewards_claim_double">x2 दावा करें (विज्ञापन देखें)</string>
+    <string name="challenge_level_title">चैलेंज लेवल %1$d</string>
+    <string name="challenge_level_big_board">बड़ा बोर्ड • बिना गलती जीत = 3 स्टार बोनस</string>
+    <string name="challenge_level_reward">पुरस्कार: 150 सिक्के और एक थीम पीस</string>
+    <string name="challenge_level_start">शुरू करें</string>
+    <string name="challenge_level_not_now">अभी नहीं</string>
+    <string name="missions_resets_in">%1$s में रीसेट होगा</string>
+    <string name="missions_clear_5">5 लेवल पूरे करें</string>
+    <string name="missions_perfect_clear">बिना किसी गलती के एक लेवल जीतें</string>
+    <string name="missions_finish_daily">आज का डेली चैलेंज पूरा करें</string>
+    <string name="missions_claim">दावा करें</string>
+    <string name="missions_claimed">दावा किया गया</string>
+    <string name="missions_bonus_chest">बोनस संदूक</string>
+    <string name="missions_claim_chest">बोनस संदूक खोलें (+150)</string>
+    <string name="missions_chest_progress">%1$d/%2$d मिशन पूरे हुए</string>
 </resources>

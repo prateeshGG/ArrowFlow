@@ -25,14 +25,15 @@ class HomeScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun dashboardCallbacksFireForPlayDailyLeaderboardThemesMapShopAndSettings() {
+    fun dashboardCallbacksFireForPlayDailyLeaderboardThemesMapShopProfileAndSettings() {
         val playedLevels = mutableListOf<Int>()
         var dailyClicks = 0
         var leaderboardOpened = false
         var shopOpened = false
         var themesOpened = false
         var settingsOpened = false
-        var mapToggled: Boolean? = null
+        var profileOpened = false
+        var levelsOpened = false
 
         composeRule.setContent {
             ArrowFlowTheme {
@@ -51,7 +52,9 @@ class HomeScreenTest {
                     onOpenShop = { shopOpened = true },
                     onOpenThemes = { themesOpened = true },
                     onOpenSettings = { settingsOpened = true },
-                    onToggleLevelMap = { mapToggled = it },
+                    onToggleLevelMap = {},
+                    onOpenLevels = { levelsOpened = true },
+                    onOpenProfile = { profileOpened = true },
                 )
             }
         }
@@ -62,6 +65,7 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Leaderboard").performScrollTo().performClick()
         composeRule.onNodeWithText("Levels Map").performScrollTo().performClick()
         composeRule.onNodeWithText("Themes").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Profile").performClick()
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithContentDescription("120 coins").performClick()
         composeRule.onNodeWithContentDescription("4 day streak").performClick()
@@ -71,14 +75,15 @@ class HomeScreenTest {
         assertThat(leaderboardOpened).isTrue()
         assertThat(shopOpened).isTrue()
         assertThat(themesOpened).isTrue()
+        assertThat(profileOpened).isTrue()
         assertThat(settingsOpened).isTrue()
-        assertThat(mapToggled).isTrue()
+        assertThat(levelsOpened).isTrue()
     }
 
     @Test
-    fun levelMapDisplaysNodesBossTagAndBlocksLockedClicks() {
+    fun separateLevelsScreenDisplaysNodesBossTagAndBlocksLockedClicks() {
         val playedLevels = mutableListOf<Int>()
-        var mapToggled: Boolean? = null
+        var backedOut = false
         val nodes =
             listOf(
                 LevelNodeUi(levelIndex = 10, stars = 0, unlocked = false, isCurrent = false, isBoss = true),
@@ -88,20 +93,15 @@ class HomeScreenTest {
 
         composeRule.setContent {
             ArrowFlowTheme {
-                HomeScreen(
-                    state =
-                        HomeUiState(
-                            currentLevel = 2,
-                            showingLevelMap = true,
-                            levelNodes = nodes,
-                        ),
+                LevelsScreen(
+                    state = HomeUiState(currentLevel = 2, levelNodes = nodes),
+                    onBack = { backedOut = true },
                     onPlayLevel = { playedLevels.add(it) },
-                    onOpenDaily = {},
-                    onOpenLeaderboard = {},
+                    onStartChallengeLevel = {},
+                    onDismissChallengeIntro = {},
                     onOpenShop = {},
-                    onOpenThemes = {},
+                    onOpenStreak = {},
                     onOpenSettings = {},
-                    onToggleLevelMap = { mapToggled = it },
                 )
             }
         }
@@ -114,7 +114,7 @@ class HomeScreenTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertThat(playedLevels).containsExactly(1, 2).inOrder()
-        assertThat(mapToggled).isFalse()
+        assertThat(backedOut).isTrue()
     }
 
     @Test
@@ -146,31 +146,16 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "hi")
-    fun homeDashboardAndLevelMapRenderHindiStrings() {
-        var state by
-            mutableStateOf(
-                HomeUiState(
-                    currentLevel = 3,
-                    currentBand = DifficultyBand.TUTORIAL,
-                    showBanner = true,
-                    showingLevelMap = false,
-                    levelNodes =
-                        listOf(
-                            LevelNodeUi(
-                                levelIndex = 10,
-                                stars = 0,
-                                unlocked = false,
-                                isCurrent = false,
-                                isBoss = true,
-                            ),
-                        ),
-                ),
-            )
-
+    fun homeDashboardRendersHindiStrings() {
         composeRule.setContent {
             ArrowFlowTheme {
                 HomeScreen(
-                    state = state,
+                    state =
+                        HomeUiState(
+                            currentLevel = 3,
+                            currentBand = DifficultyBand.TUTORIAL,
+                            showBanner = true,
+                        ),
                     onPlayLevel = {},
                     onOpenDaily = {},
                     onOpenLeaderboard = {},
@@ -185,11 +170,5 @@ class HomeScreenTest {
         composeRule.onNodeWithText("खेलें").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("दैनिक चुनौती").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("प्रायोजित बैनर स्थान").assertIsDisplayed()
-
-        composeRule.runOnUiThread {
-            state = state.copy(showingLevelMap = true)
-        }
-        composeRule.onNodeWithText("स्तर").assertIsDisplayed()
-        composeRule.onNodeWithText("चुनौती").assertIsDisplayed()
     }
 }

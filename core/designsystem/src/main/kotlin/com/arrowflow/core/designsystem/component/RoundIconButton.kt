@@ -1,5 +1,6 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,10 +32,38 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 
-private val RoundButtonSize = 56.dp
+private val RoundButtonSize = 52.dp
 private val BadgeMinSize = 22.dp
-private const val LIP_DARKEN_RATIO = 0.24f
+private const val LIP_DARKEN_RATIO = 0.22f
 private const val DISABLED_ICON_ALPHA = 0.40f
+
+@Composable
+public fun RoundIconButton(
+    @DrawableRes iconRes: Int,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    containerColor: Color = ArrowFlowTheme.colors.surface,
+    badgeCount: Int? = null,
+    badgeColor: Color = ArrowFlowTheme.colors.dangerCoral,
+) {
+    RoundIconButtonShell(
+        contentDescription = contentDescription,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        containerColor = containerColor,
+        badgeCount = badgeCount,
+        badgeColor = badgeColor,
+    ) {
+        ArrowFlowIcon(
+            resId = iconRes,
+            contentDescription = null,
+            size = 26.dp,
+        )
+    }
+}
 
 @Composable
 public fun RoundIconButton(
@@ -46,7 +75,36 @@ public fun RoundIconButton(
     tint: Color = ArrowFlowTheme.colors.textPrimary,
     containerColor: Color = ArrowFlowTheme.colors.surface,
     badgeCount: Int? = null,
-    badgeColor: Color = ArrowFlowTheme.colors.danger,
+    badgeColor: Color = ArrowFlowTheme.colors.dangerCoral,
+) {
+    RoundIconButtonShell(
+        contentDescription = contentDescription,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        containerColor = containerColor,
+        badgeCount = badgeCount,
+        badgeColor = badgeColor,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+@Composable
+private fun RoundIconButtonShell(
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    containerColor: Color,
+    badgeCount: Int?,
+    badgeColor: Color,
+    iconContent: @Composable () -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
     val motion = ArrowFlowTheme.motion
@@ -87,15 +145,10 @@ public fun RoundIconButton(
                         .offset(y = pressOffset)
                         .clip(CircleShape)
                         .background(containerColor, CircleShape)
-                        .border(BorderStroke(1.5.dp, colors.boardBorder), CircleShape),
+                        .border(BorderStroke(2.dp, colors.boardBorder), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = tint,
-                    modifier = Modifier.size(24.dp),
-                )
+                iconContent()
             }
         }
 

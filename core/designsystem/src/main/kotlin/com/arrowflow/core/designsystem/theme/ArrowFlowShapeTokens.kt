@@ -6,13 +6,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Shape
 
 /**
- * ArrowFlow shape tokens aligned with Design System Short §2.2:
- * pill (`999.dp`), small (`8.dp`), medium card (`16.dp`), large card (`24.dp`), popup (`28.dp`).
+ * ArrowFlow shape tokens aligned with Design System Short §2.2 and UI Alignment §4:
+ * pill (`999.dp`), small (`8.dp`), medium (`16.dp`), card (`24.dp`), popup (`28.dp`).
  */
 @Immutable
 public data class ArrowFlowShapeTokens(
     public val pillButton: Shape = RoundedCornerShape(GameTokens.Radius.pill),
-    public val card: Shape = RoundedCornerShape(GameTokens.Radius.md),
+    public val card: Shape = RoundedCornerShape(GameTokens.Radius.lg),
     public val cardLarge: Shape = RoundedCornerShape(GameTokens.Radius.lg),
     public val sheet: Shape = RoundedCornerShape(topStart = GameTokens.Radius.popup, topEnd = GameTokens.Radius.popup),
     public val dialog: Shape = RoundedCornerShape(GameTokens.Radius.popup),

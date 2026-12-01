@@ -60,9 +60,21 @@ public data class ArrowFlowColors(
     public val scrim: Color,
     public val bannerBg: Color,
     public val isDark: Boolean,
+    public val navInk: Color = PaperNavInk,
+    public val navSelected: Color = PaperNavSelected,
+    public val offlineBannerBg: Color = PaperOfflineBannerBg,
+    public val offlineBannerText: Color = PaperOfflineBannerText,
+    public val offlineBannerBorder: Color = PaperOfflineBannerBorder,
+    public val primaryButtonFill: Color = PaperTealBrand,
+    public val primaryButtonLip: Color = PaperTealAccent,
+    public val primaryButtonTextOutline: Color = PaperNavSelected,
+    public val dangerCoral: Color = PaperDangerCoral,
+    public val dangerCoralLip: Color = PaperDangerCoralLip,
+    public val emptyStateText: Color = PaperEmptyStateText,
+    public val badgeRed: Color = PaperHeartRed,
 )
 
-// Classic Paper (Default light theme from Design System Short §4)
+// Classic Paper (Default light theme from Design System Short §4 & UI Alignment §1/§4)
 internal val PaperBg = Color(0xFFFBF7F2)
 internal val PaperSurface = Color(0xFFFFFFFF)
 internal val PaperSurfaceRaised = Color(0xFFF5EFE7)
@@ -70,15 +82,23 @@ internal val PaperBoardPanel = Color(0xFFFFFDFB)
 internal val PaperBoardBorder = Color(0xFFD9CBC2)
 internal val PaperInkBody = Color(0xFF2F2A2A)
 internal val PaperInkTitle = Color(0xFF5B4A4A)
+internal val PaperNavInk = Color(0xFF4B3437)
+internal val PaperNavSelected = Color(0xFF215359)
 internal val PaperGridDot = Color(0x142F2A2A)
-internal val PaperTealAccent = Color(0xFF2E7E76) // Accessible >=4.5:1 with white text, close to #4FA59C
+internal val PaperTealAccent = Color(0xFF2E7E76)
 internal val PaperTealBrand = Color(0xFF4FA59C)
 internal val PaperAmberReward = Color(0xFFF8AE50)
+internal val PaperOfflineBannerBg = Color(0xFFFECB79)
+internal val PaperOfflineBannerText = Color(0xFF6B3F0B)
+internal val PaperOfflineBannerBorder = Color(0xFFD99B38)
 internal val PaperInfoBlue = Color(0xFF3C6E9F)
-internal val PaperDanger = Color(0xFFC93B38) // >=4.5:1 with white text, close to #EF5350
+internal val PaperDanger = Color(0xFFC93B38)
+internal val PaperDangerCoral = Color(0xFFFF7E67)
+internal val PaperDangerCoralLip = Color(0xFFD95F4A)
 internal val PaperHeartRed = Color(0xFFEF5350)
 internal val PaperStarGold = Color(0xFFFFC233)
 internal val PaperBannerBg = Color(0xFFFFF0D6)
+internal val PaperEmptyStateText = Color(0xFF816360)
 internal val PureWhite = Color(0xFFFFFFFF)
 
 // Midnight (Dark theme from Design System Short §4)
@@ -91,9 +111,11 @@ internal val MidnightGridDot = Color(0x28EDEAF5)
 internal val MidnightTextPrimary = Color(0xFFEDEAF5)
 internal val MidnightTextMuted = Color(0xFFB5B3CE)
 internal val MidnightTealPrimary = Color(0xFF5BC2B6)
+internal val MidnightTealLip = Color(0xFF2E7E76)
 internal val MidnightAmberReward = Color(0xFFFFBC5C)
 internal val MidnightInfoSky = Color(0xFF6AB8FF)
 internal val MidnightDanger = Color(0xFFFF7A76)
+internal val MidnightDangerLip = Color(0xFFC94A46)
 internal val MidnightStar = Color(0xFFFFD54A)
 internal val MidnightOnCta = Color(0xFF14182B)
 
@@ -158,6 +180,18 @@ public val ArrowFlowClassicPaperTokens: ArrowFlowColors =
         scrim = PaperInkBody.copy(alpha = 0.55f),
         bannerBg = PaperBannerBg,
         isDark = false,
+        navInk = PaperNavInk,
+        navSelected = PaperNavSelected,
+        offlineBannerBg = PaperOfflineBannerBg,
+        offlineBannerText = PaperOfflineBannerText,
+        offlineBannerBorder = PaperOfflineBannerBorder,
+        primaryButtonFill = PaperTealBrand,
+        primaryButtonLip = PaperTealAccent,
+        primaryButtonTextOutline = PaperNavSelected,
+        dangerCoral = PaperDangerCoral,
+        dangerCoralLip = PaperDangerCoralLip,
+        emptyStateText = PaperEmptyStateText,
+        badgeRed = PaperHeartRed,
     )
 
 public val ArrowFlowDarkTokens: ArrowFlowColors =
@@ -181,6 +215,18 @@ public val ArrowFlowDarkTokens: ArrowFlowColors =
         scrim = Color.Black.copy(alpha = 0.65f),
         bannerBg = Color(0xFF3D3020),
         isDark = true,
+        navInk = MidnightTextMuted,
+        navSelected = MidnightTealPrimary,
+        offlineBannerBg = Color(0xFF4A3920),
+        offlineBannerText = Color(0xFFFFE1A8),
+        offlineBannerBorder = Color(0xFF8C6B32),
+        primaryButtonFill = MidnightTealPrimary,
+        primaryButtonLip = MidnightTealLip,
+        primaryButtonTextOutline = MidnightOnCta,
+        dangerCoral = MidnightDanger,
+        dangerCoralLip = MidnightDangerLip,
+        emptyStateText = MidnightTextMuted,
+        badgeRed = PaperHeartRed,
     )
 
 public val ArrowFlowSunsetTokens: ArrowFlowColors =
@@ -194,6 +240,8 @@ public val ArrowFlowSunsetTokens: ArrowFlowColors =
         textPrimary = SunsetTextPrimary,
         textMuted = SunsetTextMuted,
         ctaPrimary = SunsetPrimary,
+        primaryButtonFill = SunsetPrimary,
+        primaryButtonLip = Color(0xFF8F3826),
         scrim = SunsetTextPrimary.copy(alpha = 0.55f),
     )
 
@@ -208,6 +256,8 @@ public val ArrowFlowForestTokens: ArrowFlowColors =
         textPrimary = ForestTextPrimary,
         textMuted = ForestTextMuted,
         ctaPrimary = ForestPrimary,
+        primaryButtonFill = ForestPrimary,
+        primaryButtonLip = Color(0xFF1E523A),
         scrim = ForestTextPrimary.copy(alpha = 0.55f),
     )
 
@@ -222,6 +272,8 @@ public val ArrowFlowOceanTokens: ArrowFlowColors =
         textPrimary = OceanTextPrimary,
         textMuted = OceanTextMuted,
         ctaPrimary = OceanPrimary,
+        primaryButtonFill = OceanPrimary,
+        primaryButtonLip = Color(0xFF184B68),
         scrim = OceanTextPrimary.copy(alpha = 0.55f),
     )
 
@@ -236,6 +288,8 @@ public val ArrowFlowMonoTokens: ArrowFlowColors =
         textPrimary = MonoTextPrimary,
         textMuted = MonoTextMuted,
         ctaPrimary = MonoPrimary,
+        primaryButtonFill = MonoPrimary,
+        primaryButtonLip = Color(0xFF282B36),
         scrim = MonoTextPrimary.copy(alpha = 0.55f),
     )
 

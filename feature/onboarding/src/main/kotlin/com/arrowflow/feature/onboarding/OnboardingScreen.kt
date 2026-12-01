@@ -20,10 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,19 +38,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowFlowDialog
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowFlowSheet
 import com.arrowflow.core.designsystem.component.ArrowFlowWordmark
-import com.arrowflow.core.designsystem.component.DotGridBackground
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameCard
 import com.arrowflow.core.designsystem.component.GameProgress
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameTextButton
 import com.arrowflow.core.designsystem.component.HeartsRow
+import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
 
@@ -101,7 +99,7 @@ public fun OnboardingScreen(
     modifier: Modifier = Modifier,
     onSkipTutorials: () -> Unit = {},
 ) {
-    DotGridBackground(modifier = modifier.fillMaxSize()) {
+    PaperBackground(modifier = modifier.fillMaxSize()) {
         when (state.stage) {
             OnboardingStage.SPLASH -> SplashContent()
             OnboardingStage.AGE_AND_CONSENT ->
@@ -200,7 +198,7 @@ private fun AgeAndConsentContent(
                 Text(
                     text = stringResource(R.string.onboarding_before_we_start),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = colors.textPrimary,
+                    color = colors.navInk,
                     textAlign = TextAlign.Center,
                 )
                 Text(
@@ -262,7 +260,7 @@ private fun AgeSelectorBox(
         Text(
             text = stringResource(R.string.onboarding_age_question),
             style = MaterialTheme.typography.titleMedium,
-            color = colors.textPrimary,
+            color = colors.navInk,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         options.forEach { (bracket, label) ->
@@ -274,9 +272,9 @@ private fun AgeSelectorBox(
                         .fillMaxWidth()
                         .defaultMinSize(minHeight = GameTokens.Sizes.secondaryButtonHeight)
                         .clip(shape)
-                        .background(if (isSelected) colors.ctaPrimary else colors.surface, shape)
+                        .background(if (isSelected) colors.primaryButtonFill else colors.surface, shape)
                         .border(
-                            BorderStroke(1.5.dp, if (isSelected) colors.ctaPrimary else colors.boardBorder),
+                            BorderStroke(2.dp, if (isSelected) colors.primaryButtonLip else colors.boardBorder),
                             shape,
                         ).clickable(role = Role.RadioButton) { onSelectAge(bracket) }
                         .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -285,7 +283,7 @@ private fun AgeSelectorBox(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isSelected) colors.onPrimaryButton else colors.textPrimary,
+                    color = if (isSelected) colors.onPrimaryButton else colors.navInk,
                 )
             }
         }
@@ -321,7 +319,7 @@ private fun TutorialPlayContent(
                         state.tutorialTotalCount,
                     ),
                 style = MaterialTheme.typography.titleLarge,
-                color = colors.textMuted,
+                color = colors.navInk,
             )
             GameTextButton(
                 text = stringResource(R.string.onboarding_skip),
@@ -339,10 +337,10 @@ private fun TutorialPlayContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.TouchApp,
+                    ArrowFlowIcon(
+                        resId = if (state.bumpMessageVisible) ArrowFlowIconRes.Warning else ArrowFlowIconRes.TouchHand,
                         contentDescription = null,
-                        tint = if (state.bumpMessageVisible) colors.danger else colors.ctaPrimary,
+                        size = 28.dp,
                     )
                     val coachRes =
                         when (state.tutorialLevelIndex) {
@@ -358,7 +356,7 @@ private fun TutorialPlayContent(
                                 stringResource(coachRes)
                             },
                         style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary,
+                        color = colors.navInk,
                     )
                 }
             }
@@ -440,11 +438,11 @@ public fun NotificationPermissionSheet(
         onDismiss = onNotNow,
         modifier = modifier,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.NotificationsActive,
+        ArrowFlowIcon(
+            resId = ArrowFlowIconRes.Bell,
             contentDescription = null,
-            tint = colors.ctaReward,
-            modifier = Modifier.size(40.dp).align(Alignment.CenterHorizontally),
+            size = 44.dp,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Text(
             text = stringResource(R.string.onboarding_notif_body),

@@ -3,6 +3,7 @@ package com.arrowflow.feature.shop
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,46 +18,45 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Undo
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arrowflow.core.billing.ArrowPassTier
 import com.arrowflow.core.billing.BillingCatalog
 import com.arrowflow.core.billing.ProductOffer
 import com.arrowflow.core.billing.ProductType
 import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowBoardDirection
 import com.arrowflow.core.designsystem.component.ArrowBoardUiModel
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowRenderCell
 import com.arrowflow.core.designsystem.component.ArrowRenderModel
 import com.arrowflow.core.designsystem.component.CoinPill
-import com.arrowflow.core.designsystem.component.DotGridBackground
 import com.arrowflow.core.designsystem.component.GameBanner
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameCard
 import com.arrowflow.core.designsystem.component.GameChip
 import com.arrowflow.core.designsystem.component.GamePopup
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
+import com.arrowflow.core.designsystem.component.GameTextButton
 import com.arrowflow.core.designsystem.component.GameToast
 import com.arrowflow.core.designsystem.component.GameTopBar
+import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.ArrowFlowThemeCatalog
 import com.arrowflow.core.designsystem.theme.ArrowFlowThemeId
@@ -99,7 +99,7 @@ public fun ShopScreen(
     onArrowPassPreview: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DotGridBackground(modifier = modifier.fillMaxSize()) {
+    PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier
@@ -160,17 +160,164 @@ public fun ShopScreen(
     }
 
     if (state.showArrowPassPreview) {
-        GamePopup(
-            title = stringResource(R.string.shop_arrow_pass),
-            closeContentDescription = stringResource(R.string.shop_close),
+        ArrowPassPaywallPopup(
+            enabled = state.arrowPassEnabled && !state.iapKillSwitch,
+            onStartTrial = {
+                onArrowPassPreview(false)
+                onPurchaseProduct(BillingCatalog.SKU_ARROW_PASS_V11)
+            },
+            onRestore = {
+                onArrowPassPreview(false)
+                onRestorePurchases()
+            },
             onDismiss = { onArrowPassPreview(false) },
+        )
+    }
+}
+
+/**
+ * Full Arrow Pass paywall popup behind the `arrowPassEnabled` feature flag (UI-15, matching `arrow pass.webp`).
+ */
+@Composable
+private fun ArrowPassPaywallPopup(
+    enabled: Boolean,
+    onStartTrial: () -> Unit,
+    onRestore: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    var selectedTier by remember { mutableStateOf(ArrowPassTier.MONTHLY) }
+    GamePopup(
+        title = stringResource(R.string.shop_arrow_pass),
+        closeContentDescription = stringResource(R.string.shop_close),
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = stringResource(R.string.shop_arrow_pass_v11_note),
-                style = MaterialTheme.typography.bodyLarge,
-                color = ArrowFlowTheme.colors.textMuted,
+                text = stringResource(R.string.arrow_pass_upgrade_heading),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = colors.navInk,
+            )
+            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_no_ads))
+            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_hints))
+            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_themes))
+            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_shield))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ArrowPassPlanCard(
+                    title = stringResource(R.string.arrow_pass_weekly),
+                    price = "$1.99",
+                    badge = null,
+                    selected = selectedTier == ArrowPassTier.WEEKLY,
+                    onClick = { selectedTier = ArrowPassTier.WEEKLY },
+                    modifier = Modifier.weight(1f),
+                )
+                ArrowPassPlanCard(
+                    title = stringResource(R.string.arrow_pass_monthly),
+                    price = "$5.99",
+                    badge = stringResource(R.string.arrow_pass_popular),
+                    selected = selectedTier == ArrowPassTier.MONTHLY,
+                    onClick = { selectedTier = ArrowPassTier.MONTHLY },
+                    modifier = Modifier.weight(1f),
+                )
+                ArrowPassPlanCard(
+                    title = stringResource(R.string.arrow_pass_yearly),
+                    price = "$29.99",
+                    badge = stringResource(R.string.arrow_pass_save),
+                    selected = selectedTier == ArrowPassTier.ANNUAL,
+                    onClick = { selectedTier = ArrowPassTier.ANNUAL },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (enabled) {
+                GameButton(
+                    text = stringResource(R.string.arrow_pass_start_trial),
+                    onClick = onStartTrial,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.shop_arrow_pass_v11_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.arrow_pass_cancel_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+                textAlign = TextAlign.Center,
+            )
+            GameTextButton(
+                text = stringResource(R.string.shop_restore),
+                onClick = onRestore,
+                color = colors.navSelected,
             )
         }
+    }
+}
+
+@Composable
+private fun ArrowPassBenefitRow(text: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        ArrowFlowIcon(resId = ArrowFlowIconRes.CheckCircle, contentDescription = null, size = 20.dp)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = ArrowFlowTheme.colors.navInk)
+    }
+}
+
+@Composable
+private fun ArrowPassPlanCard(
+    title: String,
+    price: String,
+    badge: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ArrowFlowTheme.colors
+    val shape = RoundedCornerShape(GameTokens.Radius.md)
+    Column(
+        modifier =
+            modifier
+                .clip(shape)
+                .background(if (selected) colors.primaryButtonFill.copy(alpha = 0.14f) else colors.surface, shape)
+                .border(
+                    BorderStroke(if (selected) 2.5.dp else 1.5.dp, if (selected) colors.primaryButtonFill else colors.boardBorder),
+                    shape,
+                ).clickable(onClick = onClick)
+                .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (badge != null) {
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.dangerCoral,
+                maxLines = 1,
+            )
+        }
+        Text(text = title, style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
+        Text(
+            text = price,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.navInk,
+            maxLines = 1,
+        )
     }
 }
 
@@ -203,19 +350,22 @@ private fun StoreContent(
         if (removeAds != null) {
             ProductOfferCard(
                 offer = removeAds,
-                icon = Icons.Rounded.Block,
+                iconRes = ArrowFlowIconRes.NoAds,
                 owned = state.entitlements.adFree,
                 enabled = !state.iapKillSwitch && !state.entitlements.adFree,
                 onBuy = { onPurchaseProduct(removeAds.productId) },
             )
         }
 
-        ArrowPassTeaserCard(onClick = { onArrowPassPreview(true) })
+        ArrowPassTeaserCard(
+            arrowPassEnabled = state.arrowPassEnabled,
+            onClick = { onArrowPassPreview(true) },
+        )
 
         Text(
             text = stringResource(R.string.shop_boosters),
             style = MaterialTheme.typography.titleLarge,
-            color = colors.textPrimary,
+            color = colors.navInk,
         )
         BoosterCoinPurchaseRow(
             hintCoinPrice = state.hintCoinPrice,
@@ -230,15 +380,15 @@ private fun StoreContent(
                     it.type == ProductType.UNDO_PACK_SMALL ||
                     it.type == ProductType.THEME_PACK
             }.forEach { offer ->
-                val icon =
+                val iconRes =
                     when (offer.type) {
-                        ProductType.HINT_PACK_SMALL -> Icons.Rounded.Lightbulb
-                        ProductType.UNDO_PACK_SMALL -> Icons.Rounded.Undo
-                        else -> Icons.Rounded.Palette
+                        ProductType.HINT_PACK_SMALL -> ArrowFlowIconRes.Hint
+                        ProductType.UNDO_PACK_SMALL -> ArrowFlowIconRes.Undo
+                        else -> ArrowFlowIconRes.Palette
                     }
                 ProductOfferCard(
                     offer = offer,
-                    icon = icon,
+                    iconRes = iconRes,
                     owned = false,
                     enabled = !state.iapKillSwitch,
                     onBuy = { onPurchaseProduct(offer.productId) },
@@ -248,7 +398,7 @@ private fun StoreContent(
         GameSecondaryButton(
             text = stringResource(R.string.shop_restore),
             onClick = onRestorePurchases,
-            leadingIcon = Icons.Rounded.Restore,
+            leadingIconRes = ArrowFlowIconRes.Retry,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -270,7 +420,7 @@ private fun StarterPackCard(
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.surface, shape)
-                .border(BorderStroke(2.dp, colors.danger), shape)
+                .border(BorderStroke(2.dp, colors.dangerCoral), shape)
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -282,7 +432,7 @@ private fun StarterPackCard(
             Text(
                 text = stringResource(R.string.shop_starter_pack),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = colors.textPrimary,
+                color = colors.navInk,
             )
             GameChip(label = stringResource(R.string.shop_best_value), selected = true, onClick = {})
         }
@@ -299,7 +449,7 @@ private fun StarterPackCard(
 @Composable
 private fun ProductOfferCard(
     offer: ProductOffer,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconRes: Int,
     owned: Boolean,
     enabled: Boolean,
     onBuy: () -> Unit,
@@ -311,14 +461,13 @@ private fun ProductOfferCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = icon,
+            ArrowFlowIcon(
+                resId = iconRes,
                 contentDescription = null,
-                tint = colors.ctaPrimary,
-                modifier = Modifier.size(28.dp),
+                size = 32.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = offer.title, style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
+                Text(text = offer.title, style = MaterialTheme.typography.titleMedium, color = colors.navInk)
                 Text(text = offer.description, style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
             }
             GameButton(
@@ -367,7 +516,10 @@ private fun ShopToast(
 }
 
 @Composable
-private fun ArrowPassTeaserCard(onClick: () -> Unit) {
+private fun ArrowPassTeaserCard(
+    arrowPassEnabled: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = ArrowFlowTheme.colors
     GameCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(
@@ -375,18 +527,30 @@ private fun ArrowPassTeaserCard(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.shop_arrow_pass),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                )
-                Text(
-                    text = stringResource(R.string.shop_arrow_pass_sub),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textMuted,
-                )
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Crown, contentDescription = null, size = 30.dp)
+                Column {
+                    Text(
+                        text = stringResource(R.string.shop_arrow_pass),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = colors.navInk,
+                    )
+                    Text(
+                        text = stringResource(R.string.shop_arrow_pass_sub),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textMuted,
+                    )
+                }
             }
-            GameChip(label = "v1.1", selected = false, onClick = onClick)
+            GameChip(
+                label = if (arrowPassEnabled) stringResource(R.string.arrow_pass_try_free) else "v1.1",
+                selected = arrowPassEnabled,
+                onClick = onClick,
+            )
         }
     }
 }
@@ -405,13 +569,13 @@ private fun BoosterCoinPurchaseRow(
         GameButton(
             text = stringResource(R.string.shop_hint_with_coins, hintCoinPrice),
             onClick = onBuyHintWithCoins,
-            leadingIcon = Icons.Rounded.Lightbulb,
+            leadingIconRes = ArrowFlowIconRes.Hint,
             modifier = Modifier.weight(1f),
         )
         GameButton(
             text = stringResource(R.string.shop_undo_with_coins, undoCoinPrice),
             onClick = onBuyUndoWithCoins,
-            leadingIcon = Icons.Rounded.Undo,
+            leadingIconRes = ArrowFlowIconRes.Undo,
             modifier = Modifier.weight(1f),
         )
     }
@@ -484,18 +648,17 @@ private fun ThemeGridCard(
                 contentAlignment = Alignment.Center,
             ) {
                 if (!item.unlocked) {
-                    Icon(
-                        Icons.Rounded.Lock,
+                    ArrowFlowIcon(
+                        resId = ArrowFlowIconRes.Lock,
                         contentDescription = null,
-                        tint = swatch.textMuted,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
                     )
                 }
             }
             Text(
                 text = themeLabel(item.themeId),
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary,
+                color = colors.navInk,
             )
             val actionLabel =
                 when {

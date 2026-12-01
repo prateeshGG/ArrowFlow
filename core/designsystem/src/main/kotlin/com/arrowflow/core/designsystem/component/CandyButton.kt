@@ -1,5 +1,6 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,11 +13,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,9 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,21 +40,25 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.arrowflow.core.designsystem.theme.ArrowFlowColors
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
+import com.arrowflow.core.designsystem.theme.DisplayFontFamily
 import com.arrowflow.core.designsystem.theme.GameTokens
 
 public val MinTouchTargetSize: Dp = GameTokens.Sizes.minTouchTarget
 internal const val CANDY_BUTTON_FACE_TAG: String = "candy_button_face"
 private val CandyBottomLipDp = 4.dp
 private val CandyPressedLipDp = 1.dp
+private val CandyPressedShiftDp = 3.dp
 private val CandyHighlightHeightDp = 10.dp
-private const val DARKEN_LIP_FRACTION = 0.25f
+private const val DARKEN_LIP_FRACTION = 0.22f
 private const val PRESSED_DARKEN_FRACTION = 0.08f
-private const val TOP_HIGHLIGHT_ALPHA = 0.24f
+private const val TOP_HIGHLIGHT_ALPHA = 0.22f
 private const val DISABLED_ALPHA = 0.40f
 
 /**
@@ -67,7 +73,9 @@ public enum class CandyButtonVariant {
 
 private data class CandyButtonColors(
     val face: Color,
+    val lip: Color,
     val text: Color,
+    val textOutline: Color?,
     val border: Color,
     val minHeight: Dp,
 )
@@ -79,31 +87,39 @@ private fun resolveCandyColors(
     when (variant) {
         CandyButtonVariant.PRIMARY ->
             CandyButtonColors(
-                face = colors.ctaPrimary,
+                face = colors.primaryButtonFill,
+                lip = colors.primaryButtonLip,
                 text = colors.onPrimaryButton,
-                border = lerp(colors.ctaPrimary, Color.Black, DARKEN_LIP_FRACTION),
+                textOutline = colors.primaryButtonTextOutline,
+                border = colors.primaryButtonLip,
                 minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
         CandyButtonVariant.REWARD ->
             CandyButtonColors(
                 face = colors.ctaReward,
+                lip = lerp(colors.ctaReward, Color.Black, DARKEN_LIP_FRACTION),
                 text = colors.onRewardButton,
+                textOutline = null,
                 border = lerp(colors.ctaReward, Color.Black, DARKEN_LIP_FRACTION),
                 minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
         CandyButtonVariant.SECONDARY ->
             CandyButtonColors(
                 face = colors.surface,
-                text = colors.ctaPrimary,
-                border = colors.ctaPrimary,
+                lip = colors.boardBorder,
+                text = colors.navInk,
+                textOutline = null,
+                border = colors.boardBorder,
                 minHeight = GameTokens.Sizes.secondaryButtonHeight,
             )
         CandyButtonVariant.DANGER ->
             CandyButtonColors(
-                face = colors.danger,
+                face = colors.dangerCoral,
+                lip = colors.dangerCoralLip,
                 text = colors.onPrimaryButton,
-                border = lerp(colors.danger, Color.Black, DARKEN_LIP_FRACTION),
-                minHeight = GameTokens.Sizes.secondaryButtonHeight,
+                textOutline = colors.dangerCoralLip,
+                border = colors.dangerCoralLip,
+                minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
     }
 
@@ -115,10 +131,13 @@ public fun CandyButton(
     variant: CandyButtonVariant = CandyButtonVariant.PRIMARY,
     enabled: Boolean = true,
     isLoading: Boolean = false,
-    leadingIcon: ImageVector? = if (variant == CandyButtonVariant.REWARD) Icons.Rounded.PlayArrow else null,
+    leadingIcon: ImageVector? = null,
+    @DrawableRes leadingIconRes: Int? = if (variant == CandyButtonVariant.REWARD && leadingIcon == null) ArrowFlowIconRes.PlayReward else null,
+    badgeCount: Int? = null,
     contentDescription: String? = null,
 ) {
-    val palette = resolveCandyColors(variant, ArrowFlowTheme.colors)
+    val colors = ArrowFlowTheme.colors
+    val palette = resolveCandyColors(variant, colors)
     val motion = ArrowFlowTheme.motion
     val pillShape = RoundedCornerShape(GameTokens.Radius.pill)
     val interactionSource = remember { MutableInteractionSource() }
@@ -126,40 +145,64 @@ public fun CandyButton(
     val active = enabled && !isLoading
     val animatePress = isPressed && active && !motion.reducedMotion
     val faceColor = if (isPressed && active) lerp(palette.face, Color.Black, PRESSED_DARKEN_FRACTION) else palette.face
-    val lipColor = lerp(palette.face, Color.Black, DARKEN_LIP_FRACTION)
-    val scale = if (animatePress) GameTokens.Motion.PRESSED_SCALE else 1f
     val bottomPadding = if (animatePress) CandyPressedLipDp else CandyBottomLipDp
+    val yOffset = if (animatePress) CandyPressedShiftDp else 0.dp
 
-    Box(
-        modifier =
-            modifier
-                .scale(scale)
-                .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = palette.minHeight)
-                .alpha(if (enabled) 1f else DISABLED_ALPHA)
-                .clip(pillShape)
-                .background(color = lipColor, shape = pillShape)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    enabled = active,
-                    role = Role.Button,
-                    onClick = onClick,
-                ).semantics {
-                    if (contentDescription != null) {
-                        this.contentDescription = contentDescription
-                    }
-                }.padding(bottom = bottomPadding),
-        propagateMinConstraints = true,
-    ) {
-        CandyButtonFace(
-            text = text,
-            faceColor = faceColor,
-            palette = palette,
-            outlined = variant == CandyButtonVariant.SECONDARY,
-            pillShape = pillShape,
-            isLoading = isLoading,
-            leadingIcon = leadingIcon,
-        )
+    Box(modifier = modifier) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .offset(y = yOffset)
+                    .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = palette.minHeight)
+                    .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                    .clip(pillShape)
+                    .background(color = palette.lip, shape = pillShape)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        enabled = active,
+                        role = Role.Button,
+                        onClick = onClick,
+                    ).semantics {
+                        if (contentDescription != null) {
+                            this.contentDescription = contentDescription
+                        }
+                    }.padding(bottom = bottomPadding),
+            propagateMinConstraints = true,
+        ) {
+            CandyButtonFace(
+                text = text,
+                faceColor = faceColor,
+                palette = palette,
+                outlined = variant == CandyButtonVariant.SECONDARY,
+                pillShape = pillShape,
+                isLoading = isLoading,
+                leadingIcon = leadingIcon,
+                leadingIconRes = leadingIconRes,
+            )
+        }
+
+        if (badgeCount != null) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 4.dp, y = (-6).dp)
+                        .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
+                        .clip(CircleShape)
+                        .background(colors.navInk, CircleShape)
+                        .border(1.5.dp, colors.surface, CircleShape)
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "x$badgeCount",
+                    color = colors.surface,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                )
+            }
+        }
     }
 }
 
@@ -172,6 +215,7 @@ private fun CandyButtonFace(
     pillShape: Shape,
     isLoading: Boolean,
     leadingIcon: ImageVector?,
+    @DrawableRes leadingIconRes: Int?,
 ) {
     val borderWidth = if (outlined) 2.dp else 1.5.dp
     Box(
@@ -192,7 +236,13 @@ private fun CandyButtonFace(
                 modifier = Modifier.size(22.dp),
             )
         } else {
-            CandyButtonLabelRow(text = text, tint = palette.text, leadingIcon = leadingIcon)
+            CandyButtonLabelRow(
+                text = text,
+                tint = palette.text,
+                outlineColor = palette.textOutline,
+                leadingIcon = leadingIcon,
+                leadingIconRes = leadingIconRes,
+            )
         }
     }
 }
@@ -229,14 +279,32 @@ private fun CandyButtonHighlight(
 private fun CandyButtonLabelRow(
     text: String,
     tint: Color,
+    outlineColor: Color?,
     leadingIcon: ImageVector?,
+    @DrawableRes leadingIconRes: Int?,
 ) {
+    val baseStyle =
+        MaterialTheme.typography.labelLarge.copy(
+            fontFamily = DisplayFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 18.sp,
+            shadow =
+                outlineColor?.let {
+                    Shadow(color = it, offset = Offset(0f, 1.5f), blurRadius = 1.5f)
+                },
+        )
     Row(
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (leadingIcon != null) {
+        if (leadingIconRes != null) {
+            ArrowFlowIcon(
+                resId = leadingIconRes,
+                contentDescription = null,
+                size = 22.dp,
+            )
+        } else if (leadingIcon != null) {
             Icon(
                 imageVector = leadingIcon,
                 contentDescription = null,
@@ -247,7 +315,7 @@ private fun CandyButtonLabelRow(
         Text(
             text = text,
             color = tint,
-            style = MaterialTheme.typography.labelLarge,
+            style = baseStyle,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

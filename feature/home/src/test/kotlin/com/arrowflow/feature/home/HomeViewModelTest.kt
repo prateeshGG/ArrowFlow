@@ -10,6 +10,7 @@ import com.arrowflow.core.analytics.FakeAnalyticsTracker
 import com.arrowflow.core.analytics.FakeRemoteConfigProvider
 import com.arrowflow.core.billing.BillingCatalog
 import com.arrowflow.core.billing.BillingEntitlementProcessor
+import com.arrowflow.core.billing.EconomyRepository
 import com.arrowflow.core.billing.FakeBillingManager
 import com.arrowflow.core.billing.PurchaseOutcome
 import com.arrowflow.core.common.coroutines.TestDispatcherProvider
@@ -67,6 +68,7 @@ class HomeViewModelTest {
     private lateinit var analytics: FakeAnalyticsTracker
     private lateinit var adsManager: FakeAdsManager
     private lateinit var billingManager: FakeBillingManager
+    private lateinit var economyRepository: EconomyRepository
 
     private fun createApiClient(): ArrowFlowApiClient {
         val httpClient =
@@ -152,6 +154,7 @@ class HomeViewModelTest {
                 timeProvider = timeProvider,
             )
         billingManager = FakeBillingManager(entitlementProcessor, remoteConfig, analytics)
+        economyRepository = EconomyRepository(progressRepository, remoteConfig)
     }
 
     @After
@@ -167,6 +170,7 @@ class HomeViewModelTest {
             dailyChallengeRepository = dailyChallengeRepository,
             billingManager = billingManager,
             adsManager = adsManager,
+            economyRepository = economyRepository,
         )
 
     private suspend fun awaitLatestState(

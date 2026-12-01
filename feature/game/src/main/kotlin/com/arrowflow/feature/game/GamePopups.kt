@@ -11,21 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.MonetizationOn
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Undo
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowFlowSheet
 import com.arrowflow.core.designsystem.component.CandyButton
 import com.arrowflow.core.designsystem.component.CandyButtonVariant
@@ -71,20 +59,20 @@ internal fun PausePopup(
         GameButton(
             text = stringResource(R.string.game_resume),
             onClick = onResume,
-            leadingIcon = Icons.Rounded.PlayArrow,
+            leadingIconRes = ArrowFlowIconRes.Play,
             modifier = Modifier.fillMaxWidth(),
         )
         CandyButton(
             text = stringResource(R.string.game_restart),
             onClick = onRestart,
             variant = CandyButtonVariant.DANGER,
-            leadingIcon = Icons.Rounded.Refresh,
+            leadingIconRes = ArrowFlowIconRes.Retry,
             modifier = Modifier.fillMaxWidth(),
         )
         GameSecondaryButton(
             text = stringResource(R.string.game_home),
             onClick = onHome,
-            leadingIcon = Icons.Rounded.Home,
+            leadingIconRes = ArrowFlowIconRes.NavHome,
             modifier = Modifier.fillMaxWidth(),
         )
         Row(
@@ -92,7 +80,7 @@ internal fun PausePopup(
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = colors.ctaPrimary)
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Sound, contentDescription = null, size = 26.dp)
                 GameToggle(
                     checked = state.soundEnabled,
                     onCheckedChange = onToggleSound,
@@ -101,7 +89,7 @@ internal fun PausePopup(
                 Text(stringResource(R.string.game_sound), style = MaterialTheme.typography.bodyMedium)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.Vibration, contentDescription = null, tint = colors.ctaPrimary)
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Haptics, contentDescription = null, size = 26.dp)
                 GameToggle(
                     checked = state.hapticsEnabled,
                     onCheckedChange = onToggleHaptics,
@@ -128,7 +116,6 @@ internal fun WinPopup(
     onChallengeFriend: () -> Unit,
     onBackToDaily: () -> Unit,
 ) {
-    val colors = ArrowFlowTheme.colors
     GamePopup(
         title =
             stringResource(
@@ -168,16 +155,16 @@ private fun WinRewardSummary(state: GameUiState) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.MonetizationOn, contentDescription = null, tint = colors.ctaReward)
+            ArrowFlowIcon(resId = ArrowFlowIconRes.Coin, contentDescription = null, size = 26.dp)
             Text(
                 text = stringResource(R.string.game_coins_earned, state.earnedCoins),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.textPrimary,
+                color = colors.navInk,
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (state.mistakes == 0) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = colors.ctaPrimary)
+                ArrowFlowIcon(resId = ArrowFlowIconRes.CheckCircle, contentDescription = null, size = 22.dp)
                 Text(stringResource(R.string.game_perfect_clear), style = MaterialTheme.typography.bodyLarge)
             } else {
                 Text(
@@ -200,7 +187,7 @@ private fun WinRewardSummary(state: GameUiState) {
             Text(
                 text = stringResource(R.string.game_daily_score_label, state.dailyScore),
                 style = MaterialTheme.typography.titleLarge,
-                color = colors.ctaPrimary,
+                color = colors.navSelected,
             )
         }
     }
@@ -288,22 +275,21 @@ internal fun OutOfHeartsPopup(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HeartsRow(lives = 0, contentDescription = "0 hearts", maxLives = state.maxLives)
-            Icon(
-                imageVector = Icons.Rounded.FavoriteBorder,
+            ArrowFlowIcon(
+                resId = ArrowFlowIconRes.HeartEmpty,
                 contentDescription = null,
-                tint = colors.danger,
-                modifier = Modifier.size(44.dp),
+                size = 48.dp,
             )
             Text(
                 text = stringResource(R.string.game_so_close, state.remainingArrows),
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
+                color = colors.navInk,
                 textAlign = TextAlign.Center,
             )
             GameButton(
                 text = stringResource(R.string.game_watch_ad_heart),
                 onClick = onWatchAdHeart,
-                leadingIcon = Icons.Rounded.PlayArrow,
+                leadingIconRes = ArrowFlowIconRes.PlayReward,
                 modifier = Modifier.fillMaxWidth(),
             )
             RewardButton(
@@ -345,11 +331,10 @@ internal fun NeedBoosterSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = if (isHint) Icons.Rounded.Lightbulb else Icons.Rounded.Undo,
+            ArrowFlowIcon(
+                resId = if (isHint) ArrowFlowIconRes.Hint else ArrowFlowIconRes.Undo,
                 contentDescription = null,
-                tint = colors.ctaReward,
-                modifier = Modifier.size(44.dp),
+                size = 48.dp,
             )
             Text(
                 text = stringResource(if (isHint) R.string.game_no_hints_left else R.string.game_no_undos_left),
@@ -359,7 +344,7 @@ internal fun NeedBoosterSheet(
             GameButton(
                 text = stringResource(if (isHint) R.string.game_watch_ad_hint else R.string.game_watch_ad_undo),
                 onClick = onWatchAd,
-                leadingIcon = Icons.Rounded.PlayArrow,
+                leadingIconRes = ArrowFlowIconRes.PlayReward,
                 modifier = Modifier.fillMaxWidth(),
             )
             RewardButton(
@@ -421,7 +406,7 @@ internal fun ChallengeFriendPopup(
                     runCatching { context.startActivity(Intent.createChooser(intent, shareText)) }
                     onDismiss()
                 },
-                leadingIcon = Icons.Rounded.Share,
+                leadingIconRes = ArrowFlowIconRes.Share,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

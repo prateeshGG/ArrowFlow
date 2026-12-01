@@ -31,4 +31,17 @@
     <string name="shop_not_enough_coins">पर्याप्त सिक्के नहीं हैं</string>
     <string name="shop_close">बंद करें</string>
     <string name="shop_arrow_pass_v11_note">ऐरो पास सदस्यता v1.1 में लॉन्च होगी। विज्ञापन-मुक्त और थीम अभी उपलब्ध हैं।</string>
+    <string name="arrow_pass_upgrade_heading">पास में अपग्रेड करें</string>
+    <string name="arrow_pass_benefit_no_ads">कोई विज्ञापन नहीं</string>
+    <string name="arrow_pass_benefit_hints">दैनिक बोनस संकेत</string>
+    <string name="arrow_pass_benefit_themes">विशेष थीम</string>
+    <string name="arrow_pass_benefit_shield">हर सप्ताह स्ट्रीक शील्ड</string>
+    <string name="arrow_pass_weekly">साप्ताहिक</string>
+    <string name="arrow_pass_monthly">मासिक</string>
+    <string name="arrow_pass_yearly">वार्षिक</string>
+    <string name="arrow_pass_popular">लोकप्रिय</string>
+    <string name="arrow_pass_save">58% बचत</string>
+    <string name="arrow_pass_start_trial">3-दिन का निःशुल्क ट्रायल शुरू करें</string>
+    <string name="arrow_pass_cancel_note">Google Play में कभी भी रद्द करें। स्वतः नवीनीकृत होता है।</string>
+    <string name="arrow_pass_try_free">निःशुल्क आज़माएं</string>
 </resources>

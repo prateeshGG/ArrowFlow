@@ -18,11 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,9 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrowflow.core.data.local.settings.ColorblindMode
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.CandyButton
 import com.arrowflow.core.designsystem.component.CandyButtonVariant
-import com.arrowflow.core.designsystem.component.DotGridBackground
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameChip
 import com.arrowflow.core.designsystem.component.GamePopup
@@ -50,6 +46,7 @@ import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameToast
 import com.arrowflow.core.designsystem.component.GameToggle
 import com.arrowflow.core.designsystem.component.GameTopBar
+import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.component.RoundIconButton
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.ArrowFlowThemeCatalog
@@ -103,36 +100,43 @@ private fun SettingsTogglesSection(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SettingsToggleRow(
             title = stringResource(R.string.settings_sound),
+            iconRes = ArrowFlowIconRes.Sound,
             checked = state.settings.soundEnabled,
             onCheckedChange = onToggleSound,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_haptics),
+            iconRes = ArrowFlowIconRes.Haptics,
             checked = state.settings.hapticsEnabled,
             onCheckedChange = onToggleHaptics,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_reduced_motion),
+            iconRes = ArrowFlowIconRes.Settings,
             checked = state.settings.reducedMotion,
             onCheckedChange = onToggleReducedMotion,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_colorblind),
+            iconRes = ArrowFlowIconRes.Palette,
             checked = state.settings.colorblindMode == ColorblindMode.COLORBLIND,
             onCheckedChange = onToggleColorblind,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_battery_saver),
+            iconRes = ArrowFlowIconRes.OfflineBolt,
             checked = state.settings.batterySaverMode,
             onCheckedChange = onToggleBatterySaver,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_screen_reader_hints),
+            iconRes = ArrowFlowIconRes.Hint,
             checked = state.settings.screenReaderHints,
             onCheckedChange = onToggleScreenReaderHints,
         )
         SettingsToggleRow(
             title = stringResource(R.string.settings_notifications),
+            iconRes = ArrowFlowIconRes.Bell,
             checked = state.settings.notificationsOptIn,
             onCheckedChange = onToggleNotifications,
         )
@@ -145,19 +149,20 @@ private fun SettingsAccountAndLegalSection(
     onOpenModal: (SettingsModal) -> Unit,
     onRestorePurchases: () -> Unit,
 ) {
-    val colors = ArrowFlowTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GameRow(
             title = stringResource(R.string.settings_profile),
             subtitle = "${state.displayName} • ${state.countryCode}",
             leading = {
-                Icon(Icons.Rounded.AccountCircle, contentDescription = null, tint = colors.ctaPrimary)
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Avatar, contentDescription = null, size = 28.dp)
             },
-            trailing = { Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textMuted) },
             onClick = { onOpenModal(SettingsModal.PROFILE) },
         )
         GameRow(
             title = stringResource(R.string.settings_restore_purchases),
+            leading = {
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Retry, contentDescription = null, size = 24.dp)
+            },
             onClick = onRestorePurchases,
         )
         GameRow(
@@ -220,7 +225,7 @@ public fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = ArrowFlowTheme.colors
-    DotGridBackground(modifier = modifier.fillMaxSize()) {
+    PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier
@@ -233,7 +238,7 @@ public fun SettingsScreen(
                 title = stringResource(R.string.settings_title),
                 navigationIcon = {
                     RoundIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                        iconRes = ArrowFlowIconRes.Back,
                         contentDescription = stringResource(R.string.settings_back),
                         onClick = onBack,
                     )
@@ -296,11 +301,15 @@ public fun SettingsScreen(
 @Composable
 private fun SettingsToggleRow(
     title: String,
+    iconRes: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     GameRow(
         title = title,
+        leading = {
+            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 24.dp)
+        },
         trailing = {
             GameToggle(
                 checked = checked,
@@ -320,6 +329,9 @@ private fun LanguageSelectorRow(
     val activeHindi = currentLang.startsWith("hi")
     GameRow(
         title = stringResource(R.string.settings_language),
+        leading = {
+            ArrowFlowIcon(resId = ArrowFlowIconRes.Globe, contentDescription = null, size = 24.dp)
+        },
         trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GameChip(
@@ -345,6 +357,9 @@ private fun ThemeSwatchRow(
     val active = ArrowFlowThemeId.fromId(currentThemeId)
     GameRow(
         title = stringResource(R.string.settings_theme),
+        leading = {
+            ArrowFlowIcon(resId = ArrowFlowIconRes.Palette, contentDescription = null, size = 24.dp)
+        },
         trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ArrowFlowThemeId.entries.forEach { theme ->

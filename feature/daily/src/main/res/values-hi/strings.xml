@@ -25,4 +25,19 @@
     <string name="daily_shield_granted">स्ट्रीक शील्ड जोड़ी गई!</string>
     <string name="daily_not_enough_coins">पर्याप्त सिक्के नहीं हैं</string>
     <string name="daily_ad_unavailable">अभी विज्ञापन उपलब्ध नहीं है</string>
+    <string name="daily_leaderboard_offline">लीडरबोर्ड के लिए इंटरनेट कनेक्शन चाहिए</string>
+    <string name="daily_pending_upload_scores">अपलोड लंबित: %1$d स्कोर</string>
+    <string name="daily_back">वापस</string>
+    <string name="daily_view_result">परिणाम देखें</string>
+    <string name="daily_top_players">दैनिक लीडरबोर्ड</string>
+    <string name="daily_result_complete_header">पूर्ण!</string>
+    <string name="daily_result_your_score">आपका स्कोर</string>
+    <string name="daily_result_par">पार</string>
+    <string name="daily_result_shields_short">शील्ड</string>
+    <string name="daily_result_mini_leaderboard">मिनी लीडरबोर्ड</string>
+    <string name="daily_result_you">आप</string>
+    <string name="daily_result_share">परिणाम साझा करें</string>
+    <string name="daily_result_view_leaderboard">लीडरबोर्ड</string>
+    <string name="daily_result_back_home">होम पर वापस जाएं</string>
+    <string name="daily_result_share_text">मैंने ArrowFlow डेली चैलेंज (%1$s) में %2$d अंक और %3$d दिन की स्ट्रीक हासिल की!</string>
 </resources>

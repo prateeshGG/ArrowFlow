@@ -20,15 +20,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,14 +40,16 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowFlowSheet
 import com.arrowflow.core.designsystem.component.CandyButton
 import com.arrowflow.core.designsystem.component.CandyButtonVariant
-import com.arrowflow.core.designsystem.component.DotGridBackground
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameToast
 import com.arrowflow.core.designsystem.component.HeartsRow
+import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.component.RoundIconButton
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
@@ -177,7 +172,7 @@ public fun GameScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = ArrowFlowTheme.colors
-    DotGridBackground(modifier = modifier.fillMaxSize()) {
+    PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier
@@ -195,7 +190,7 @@ public fun GameScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(color = colors.ctaPrimary)
+                    CircularProgressIndicator(color = colors.primaryButtonFill)
                 } else {
                     renderer.Render(
                         board = state.board,
@@ -283,10 +278,10 @@ private fun GameHudBar(
                     stringResource(R.string.game_level_title, state.levelIndex)
                 },
             style = MaterialTheme.typography.titleLarge,
-            color = colors.textMuted,
+            color = colors.navInk,
         )
         RoundIconButton(
-            icon = Icons.Rounded.Pause,
+            iconRes = ArrowFlowIconRes.Pause,
             contentDescription = stringResource(R.string.game_pause_desc),
             onClick = onPauseClick,
         )
@@ -306,17 +301,21 @@ private fun GameActionBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CandyButton(
-            text = "${stringResource(R.string.game_hint)} ($hintsAvailable)",
+            text = stringResource(R.string.game_hint),
             onClick = onHintClick,
             variant = CandyButtonVariant.PRIMARY,
-            leadingIcon = Icons.Rounded.Lightbulb,
+            leadingIconRes = ArrowFlowIconRes.Hint,
+            badgeCount = hintsAvailable,
+            contentDescription = "${stringResource(R.string.game_hint)} ($hintsAvailable)",
             modifier = Modifier.weight(1f),
         )
         CandyButton(
-            text = "${stringResource(R.string.game_undo)} ($undosAvailable)",
+            text = stringResource(R.string.game_undo),
             onClick = onUndoClick,
             variant = CandyButtonVariant.DANGER,
-            leadingIcon = Icons.Rounded.Undo,
+            leadingIconRes = ArrowFlowIconRes.Undo,
+            badgeCount = undosAvailable,
+            contentDescription = "${stringResource(R.string.game_undo)} ($undosAvailable)",
             modifier = Modifier.weight(1f),
         )
     }
@@ -407,11 +406,11 @@ private fun FirstWinNotificationSheet(
         closeContentDescription = stringResource(R.string.game_close),
         onDismiss = onNotNow,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.NotificationsActive,
+        ArrowFlowIcon(
+            resId = ArrowFlowIconRes.Bell,
             contentDescription = null,
-            tint = colors.ctaReward,
-            modifier = Modifier.size(40.dp).align(Alignment.CenterHorizontally),
+            size = 44.dp,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Text(
             text = stringResource(R.string.game_notif_body),

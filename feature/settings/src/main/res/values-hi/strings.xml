@@ -42,4 +42,16 @@
     <string name="settings_toast_deleted">खाता और स्थानीय डेटा हटा दिया गया</string>
     <string name="settings_toast_invalid_name">अमान्य नाम</string>
     <string name="settings_version_footer">v1.0.0</string>
+    <string name="profile_guest_name">ArrowAce</string>
+    <string name="profile_edit">संपादित करें</string>
+    <string name="profile_stats_heading">आंकड़े</string>
+    <string name="profile_stat_levels">लेवल</string>
+    <string name="profile_stat_stars">कुल स्टार</string>
+    <string name="profile_stat_streak">सर्वश्रेष्ठ स्ट्रीक</string>
+    <string name="profile_achievements_heading">उपलब्धियां</string>
+    <string name="save_progress_title">अपनी प्रगति सहेजें</string>
+    <string name="save_progress_body">साइन इन करें ताकि आप नए फ़ोन पर भी लेवल, सिक्के या स्ट्रीक कभी न खोएं।</string>
+    <string name="save_progress_google_cta">Google के साथ जारी रखें</string>
+    <string name="save_progress_not_now">अभी नहीं</string>
+    <string name="save_progress_footer">आप बिना खाते के भी खेल सकते हैं</string>
 </resources>

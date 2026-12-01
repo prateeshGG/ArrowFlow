@@ -2,6 +2,7 @@ package com.arrowflow.feature.daily
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
@@ -19,8 +20,9 @@ class DailyScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun dailyOfflineBannerAndCalendarTabSwitchRenderCleanly() {
-        var selectedTab: DailyTab? = null
+    fun dailyOfflineStateMatchesCanonicalReferenceAndOpensStreakFromFlameChip() {
+        var retried = false
+        var streakOpened = false
 
         composeRule.setContent {
             ArrowFlowTheme {
@@ -34,20 +36,26 @@ class DailyScreenTest {
                             currentStreak = 5,
                             bestStreak = 12,
                         ),
-                    onSelectTab = { selectedTab = it },
-                    onRetryFetch = {},
+                    onSelectTab = {},
+                    onRetryFetch = { retried = true },
                     onStartRankedAttempt = {},
                     onPlayPractice = {},
                     onWatchAdShield = {},
                     onBuyShieldCoins = {},
+                    onOpenStreak = { streakOpened = true },
                 )
             }
         }
 
-        composeRule.onNodeWithText("Daily Challenge").assertIsDisplayed()
         composeRule.onNodeWithText("You are offline. Your score will upload when you reconnect.").assertIsDisplayed()
-        composeRule.onNodeWithText("Calendar").performClick()
+        composeRule.onNodeWithText("Pending upload: 1 score").assertIsDisplayed()
+        composeRule.onNodeWithText("Daily Challenge").assertIsDisplayed()
+        composeRule.onNodeWithText("Play (offline)").assertIsDisplayed()
+        composeRule.onNodeWithText("Leaderboard needs a connection").assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").performClick()
+        composeRule.onNodeWithContentDescription("5 day streak").performClick()
 
-        assertThat(selectedTab).isEqualTo(DailyTab.CALENDAR)
+        assertThat(retried).isTrue()
+        assertThat(streakOpened).isTrue()
     }
 }

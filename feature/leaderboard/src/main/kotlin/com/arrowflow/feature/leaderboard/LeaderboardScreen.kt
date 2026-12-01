@@ -22,15 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -46,23 +38,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrowflow.core.data.remote.LeaderboardEntryDto
-import com.arrowflow.core.designsystem.component.CandyButton
-import com.arrowflow.core.designsystem.component.CandyButtonVariant
-import com.arrowflow.core.designsystem.component.DotGridBackground
+import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameChip
+import com.arrowflow.core.designsystem.component.GameEmptyState
 import com.arrowflow.core.designsystem.component.GamePopup
 import com.arrowflow.core.designsystem.component.GameRow
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameTextButton
 import com.arrowflow.core.designsystem.component.GameToast
 import com.arrowflow.core.designsystem.component.GameTopBar
+import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
 
@@ -100,27 +92,31 @@ private fun LeaderboardBodyContent(
     Box(modifier = modifier) {
         when {
             state.killSwitchActive ->
-                EmptyStateMessage(
+                GameEmptyState(
                     message = stringResource(R.string.lb_disabled_message),
-                    showRetry = false,
-                    onRetry = onRetry,
+                    iconRes = ArrowFlowIconRes.CloudOff,
+                    modifier = Modifier.align(Alignment.Center),
                 )
             state.isLoading ->
                 CircularProgressIndicator(
-                    color = colors.ctaPrimary,
+                    color = colors.primaryButtonFill,
                     modifier = Modifier.align(Alignment.Center),
                 )
             state.networkError ->
-                EmptyStateMessage(
+                GameEmptyState(
                     message = stringResource(R.string.lb_offline_message),
-                    showRetry = true,
-                    onRetry = onRetry,
+                    iconRes = ArrowFlowIconRes.CloudOff,
+                    actionLabel = stringResource(R.string.lb_retry),
+                    onActionClick = onRetry,
+                    modifier = Modifier.align(Alignment.Center),
                 )
             state.entries.isEmpty() ->
-                EmptyStateMessage(
+                GameEmptyState(
                     message = stringResource(R.string.lb_empty_message),
-                    showRetry = true,
-                    onRetry = onRetry,
+                    iconRes = ArrowFlowIconRes.Podium,
+                    actionLabel = stringResource(R.string.lb_retry),
+                    onActionClick = onRetry,
+                    modifier = Modifier.align(Alignment.Center),
                 )
             else ->
                 LeaderboardListContent(
@@ -162,8 +158,7 @@ public fun LeaderboardScreen(
     onCopyCode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = ArrowFlowTheme.colors
-    DotGridBackground(modifier = modifier.fillMaxSize()) {
+    PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier
@@ -294,7 +289,7 @@ private fun LeaderboardListContent(
                     Text(
                         text = myEntry.score.toString(),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ArrowFlowTheme.colors.textPrimary,
+                        color = ArrowFlowTheme.colors.navInk,
                     )
                 },
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -339,11 +334,10 @@ private fun PodiumSlot(
             else -> colors.ctaReward
         }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(
-            imageVector = Icons.Rounded.WorkspacePremium,
+        ArrowFlowIcon(
+            resId = if (entry.rank == 1) ArrowFlowIconRes.Crown else ArrowFlowIconRes.Medal,
             contentDescription = null,
-            tint = tint,
-            modifier = Modifier.size(22.dp),
+            size = 26.dp,
         )
         Box(
             modifier =
@@ -353,7 +347,7 @@ private fun PodiumSlot(
                     .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
                     .background(tint.copy(alpha = 0.25f))
                     .border(
-                        BorderStroke(1.dp, colors.boardBorder),
+                        BorderStroke(1.5.dp, colors.boardBorder),
                         RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
                     ).padding(8.dp),
             contentAlignment = Alignment.Center,
@@ -362,13 +356,13 @@ private fun PodiumSlot(
                 Text(
                     text = entry.displayName,
                     style = MaterialTheme.typography.titleSmall,
-                    color = colors.textPrimary,
+                    color = colors.navInk,
                     maxLines = 1,
                 )
                 Text(
                     text = entry.score.toString(),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = colors.textPrimary,
+                    color = colors.navInk,
                 )
             }
         }
@@ -397,7 +391,7 @@ private fun LeaderboardEntryRow(
                 Text(
                     text = "#${entry.rank}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.textPrimary,
+                    color = colors.navInk,
                 )
             }
         },
@@ -406,57 +400,20 @@ private fun LeaderboardEntryRow(
                 Text(
                     text = entry.score.toString(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = colors.textPrimary,
+                    color = colors.navInk,
                 )
                 if (!entry.isMe) {
                     IconButton(onClick = { onReportUser(entry.userId) }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Flag,
+                        ArrowFlowIcon(
+                            resId = ArrowFlowIconRes.Flag,
                             contentDescription = stringResource(R.string.lb_report),
-                            tint = colors.textMuted,
-                            modifier = Modifier.size(18.dp),
+                            size = 20.dp,
                         )
                     }
                 }
             }
         },
     )
-}
-
-@Composable
-private fun EmptyStateMessage(
-    message: String,
-    showRetry: Boolean,
-    onRetry: () -> Unit,
-) {
-    val colors = ArrowFlowTheme.colors
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.CloudOff,
-            contentDescription = null,
-            tint = colors.textMuted,
-            modifier = Modifier.size(56.dp),
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.textMuted,
-            textAlign = TextAlign.Center,
-        )
-        if (showRetry) {
-            Spacer(modifier = Modifier.height(16.dp))
-            CandyButton(
-                text = stringResource(R.string.lb_retry),
-                onClick = onRetry,
-                variant = CandyButtonVariant.DANGER,
-            )
-        }
-    }
 }
 
 @Composable
@@ -479,7 +436,7 @@ private fun FriendsDialog(
         Text(
             text = stringResource(R.string.lb_your_code, state.friendCode.ifEmpty { "----" }),
             style = MaterialTheme.typography.titleMedium,
-            color = ArrowFlowTheme.colors.textPrimary,
+            color = ArrowFlowTheme.colors.navInk,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GameSecondaryButton(
@@ -489,7 +446,7 @@ private fun FriendsDialog(
                     cm?.setPrimaryClip(ClipData.newPlainText("friend_code", state.friendCode))
                     onCopyCode()
                 },
-                leadingIcon = Icons.Rounded.ContentCopy,
+                leadingIconRes = ArrowFlowIconRes.CopyLink,
                 modifier = Modifier.weight(1f),
             )
             GameButton(
@@ -503,7 +460,7 @@ private fun FriendsDialog(
                     runCatching { context.startActivity(Intent.createChooser(intent, shareText)) }
                     onShareInvite()
                 },
-                leadingIcon = Icons.Rounded.Share,
+                leadingIconRes = ArrowFlowIconRes.Share,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -520,7 +477,7 @@ private fun FriendsDialog(
                 onAddFriend(codeInput)
                 codeInput = ""
             },
-            leadingIcon = Icons.Rounded.PersonAdd,
+            leadingIconRes = ArrowFlowIconRes.Friends,
             modifier = Modifier.fillMaxWidth(),
         )
         state.friends.take(4).forEach { friend ->

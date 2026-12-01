@@ -12,18 +12,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MonetizationOn
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -32,12 +22,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
@@ -62,8 +54,8 @@ public fun ArrowFlowTopBar(
         title = {
             Text(
                 text = title,
-                color = colors.textMuted,
-                style = MaterialTheme.typography.titleLarge,
+                color = colors.navInk,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -78,7 +70,7 @@ public fun ArrowFlowTopBar(
         colors =
             TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,
-                titleContentColor = colors.textMuted,
+                titleContentColor = colors.navInk,
             ),
     )
 }
@@ -91,20 +83,20 @@ public fun LevelPill(
 ) {
     val colors = ArrowFlowTheme.colors
     val pillShape = RoundedCornerShape(GameTokens.Radius.pill)
-    val borderColor = if (highlighted) colors.ctaPrimary else colors.boardBorder
+    val borderColor = if (highlighted) colors.primaryButtonFill else colors.boardBorder
 
     Row(
         modifier =
             modifier
                 .clip(pillShape)
                 .background(colors.surface, pillShape)
-                .border(BorderStroke(1.5.dp, borderColor), pillShape)
+                .border(BorderStroke(2.dp, borderColor), pillShape)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
-            color = colors.textPrimary,
+            color = colors.navInk,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -120,7 +112,6 @@ public fun HeartsRow(
     maxLives: Int = DEFAULT_MAX_LIVES,
     breakingIndex: Int? = null,
 ) {
-    val colors = ArrowFlowTheme.colors
     val motion = ArrowFlowTheme.motion
 
     Row(
@@ -143,16 +134,11 @@ public fun HeartsRow(
                     ),
                 label = "heartScale",
             )
-            Icon(
-                imageVector = if (isFilled) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            ArrowFlowIcon(
+                resId = if (isFilled) ArrowFlowIconRes.HeartFull else ArrowFlowIconRes.HeartEmpty,
                 contentDescription = null,
-                tint =
-                    if (isFilled || breakingIndex == index) {
-                        colors.danger
-                    } else {
-                        colors.textPrimary.copy(alpha = 0.30f)
-                    },
-                modifier = Modifier.size(GameTokens.Sizes.iconDefault).scale(scale),
+                size = GameTokens.Sizes.iconDefault,
+                modifier = Modifier.scale(scale),
             )
         }
     }
@@ -174,7 +160,7 @@ public fun CoinPill(
                 .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = MinTouchTargetSize)
                 .clip(pillShape)
                 .background(colors.surface, pillShape)
-                .border(BorderStroke(1.5.dp, colors.boardBorder), pillShape)
+                .border(BorderStroke(2.dp, colors.boardBorder), pillShape)
                 .then(
                     if (onAddClick != null) {
                         Modifier.clickable(role = Role.Button, onClick = onAddClick)
@@ -187,24 +173,22 @@ public fun CoinPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.MonetizationOn,
+        ArrowFlowIcon(
+            resId = ArrowFlowIconRes.Coin,
             contentDescription = null,
-            tint = colors.ctaReward,
-            modifier = Modifier.size(20.dp),
+            size = 22.dp,
         )
         Text(
             text = coins.toString(),
-            color = colors.textPrimary,
+            color = colors.navInk,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
         )
         if (onAddClick != null) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = null,
-                tint = colors.ctaPrimary,
-                modifier = Modifier.size(18.dp),
+            Text(
+                text = "+",
+                color = colors.primaryButtonFill,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             )
         }
     }
@@ -227,7 +211,7 @@ public fun StreakPill(
                 .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = MinTouchTargetSize)
                 .clip(pillShape)
                 .background(colors.surface, pillShape)
-                .border(BorderStroke(1.5.dp, colors.boardBorder), pillShape)
+                .border(BorderStroke(2.dp, colors.boardBorder), pillShape)
                 .then(
                     if (onClick != null) {
                         Modifier.clickable(role = Role.Button, onClick = onClick)
@@ -240,15 +224,15 @@ public fun StreakPill(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.LocalFireDepartment,
+        ArrowFlowIcon(
+            resId = ArrowFlowIconRes.Flame,
             contentDescription = null,
-            tint = if (atRisk) colors.textMuted.copy(alpha = 0.5f) else colors.ctaReward,
-            modifier = Modifier.size(20.dp),
+            size = 22.dp,
+            modifier = Modifier.alpha(if (atRisk) 0.45f else 1f),
         )
         Text(
             text = streakDays.toString(),
-            color = colors.textPrimary,
+            color = colors.navInk,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
         )
@@ -262,7 +246,6 @@ public fun StarRating(
     modifier: Modifier = Modifier,
     totalStars: Int = DEFAULT_TOTAL_STARS,
 ) {
-    val colors = ArrowFlowTheme.colors
     val motion = ArrowFlowTheme.motion
 
     Row(
@@ -285,11 +268,11 @@ public fun StarRating(
                     ),
                 label = "starPop",
             )
-            Icon(
-                imageVector = if (isEarned) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+            ArrowFlowIcon(
+                resId = if (isEarned) ArrowFlowIconRes.StarFull else ArrowFlowIconRes.StarEmpty,
                 contentDescription = null,
-                tint = if (isEarned) colors.star else colors.textMuted.copy(alpha = 0.45f),
-                modifier = Modifier.size(32.dp).scale(scale),
+                size = 32.dp,
+                modifier = Modifier.scale(scale),
             )
         }
     }
@@ -309,7 +292,7 @@ public fun StatChip(
             modifier
                 .clip(shape)
                 .background(colors.surfaceRaised, shape)
-                .border(BorderStroke(1.dp, colors.boardBorder), shape)
+                .border(BorderStroke(1.5.dp, colors.boardBorder), shape)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -320,12 +303,14 @@ public fun StatChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = value,
-            color = colors.textPrimary,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (value.isNotEmpty()) {
+            Text(
+                text = value,
+                color = colors.navInk,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
