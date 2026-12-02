@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.CandyButton
 import com.arrowflow.core.designsystem.component.CandyButtonVariant
 import com.arrowflow.core.designsystem.component.GameButton
+import com.arrowflow.core.designsystem.component.GameCard
 import com.arrowflow.core.designsystem.component.GameChip
 import com.arrowflow.core.designsystem.component.GamePopup
 import com.arrowflow.core.designsystem.component.GameRow
@@ -69,6 +71,7 @@ public fun SettingsRoute(
         onToggleSound = viewModel::setSound,
         onToggleHaptics = viewModel::setHaptics,
         onToggleReducedMotion = viewModel::setReducedMotion,
+        onSelectAnimationSpeed = viewModel::setAnimationSpeed,
         onToggleColorblind = viewModel::setColorblind,
         onToggleBatterySaver = viewModel::setBatterySaver,
         onToggleScreenReaderHints = viewModel::setScreenReaderHints,
@@ -223,6 +226,7 @@ public fun SettingsScreen(
     onSaveProfile: (String, String, Int) -> Unit,
     onConfirmDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    onSelectAnimationSpeed: (Float) -> Unit = {},
 ) {
     val colors = ArrowFlowTheme.colors
     PaperBackground(modifier = modifier.fillMaxSize()) {
@@ -247,31 +251,49 @@ public fun SettingsScreen(
 
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                SettingsTogglesSection(
-                    state = state,
-                    onToggleSound = onToggleSound,
-                    onToggleHaptics = onToggleHaptics,
-                    onToggleReducedMotion = onToggleReducedMotion,
-                    onToggleColorblind = onToggleColorblind,
-                    onToggleBatterySaver = onToggleBatterySaver,
-                    onToggleScreenReaderHints = onToggleScreenReaderHints,
-                    onToggleNotifications = onToggleNotifications,
-                )
-                LanguageSelectorRow(
-                    currentLang = state.settings.language,
-                    onSelectLanguage = onSelectLanguage,
-                )
-                ThemeSwatchRow(
-                    currentThemeId = state.settings.themeId,
-                    onSelectTheme = onSelectTheme,
-                )
-                SettingsAccountAndLegalSection(
-                    state = state,
-                    onOpenModal = onOpenModal,
-                    onRestorePurchases = onRestorePurchases,
-                )
+                GameCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SettingsTogglesSection(
+                            state = state,
+                            onToggleSound = onToggleSound,
+                            onToggleHaptics = onToggleHaptics,
+                            onToggleReducedMotion = onToggleReducedMotion,
+                            onToggleColorblind = onToggleColorblind,
+                            onToggleBatterySaver = onToggleBatterySaver,
+                            onToggleScreenReaderHints = onToggleScreenReaderHints,
+                            onToggleNotifications = onToggleNotifications,
+                        )
+                    }
+                }
+                GameCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AnimationSpeedRow(
+                            currentSpeed = state.settings.animationSpeed,
+                            onSelectSpeed = onSelectAnimationSpeed,
+                        )
+                        HorizontalDivider(color = colors.boardBorder.copy(alpha = 0.5f))
+                        LanguageSelectorRow(
+                            currentLang = state.settings.language,
+                            onSelectLanguage = onSelectLanguage,
+                        )
+                        HorizontalDivider(color = colors.boardBorder.copy(alpha = 0.5f))
+                        ThemeSwatchRow(
+                            currentThemeId = state.settings.themeId,
+                            onSelectTheme = onSelectTheme,
+                        )
+                    }
+                }
+                GameCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SettingsAccountAndLegalSection(
+                            state = state,
+                            onOpenModal = onOpenModal,
+                            onRestorePurchases = onRestorePurchases,
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(R.string.settings_version_footer),
                     style = MaterialTheme.typography.bodyMedium,
@@ -318,6 +340,39 @@ private fun SettingsToggleRow(
             )
         },
         onClick = { onCheckedChange(!checked) },
+    )
+}
+
+
+@Composable
+private fun AnimationSpeedRow(
+    currentSpeed: Float,
+    onSelectSpeed: (Float) -> Unit,
+) {
+    GameRow(
+        title = stringResource(R.string.settings_animation_speed),
+        leading = {
+            ArrowFlowIcon(resId = ArrowFlowIconRes.Skip, contentDescription = null, size = 24.dp)
+        },
+        trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GameChip(
+                    label = "0.5x",
+                    selected = currentSpeed <= 0.75f,
+                    onClick = { onSelectSpeed(0.5f) },
+                )
+                GameChip(
+                    label = "1x",
+                    selected = currentSpeed in 0.76f..1.25f,
+                    onClick = { onSelectSpeed(1.0f) },
+                )
+                GameChip(
+                    label = "1.5x",
+                    selected = currentSpeed > 1.25f,
+                    onClick = { onSelectSpeed(1.5f) },
+                )
+            }
+        },
     )
 }
 

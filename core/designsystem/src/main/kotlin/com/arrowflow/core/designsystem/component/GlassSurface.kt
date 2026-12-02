@@ -1,6 +1,8 @@
 package com.arrowflow.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -27,22 +29,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -51,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -257,7 +265,23 @@ public fun ArrowFlowDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
+    val motion = ArrowFlowTheme.motion
     val dialogShape = ArrowFlowTheme.shapes.dialog
+    val enterScale = remember { Animatable(if (motion.reducedMotion) 1f else 0.88f) }
+    val enterAlpha = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        enterAlpha.animateTo(1f, tween(motion.scaledDuration(GameTokens.Motion.POPUP_OUT_MS)))
+    }
+    LaunchedEffect(Unit) {
+        if (!motion.reducedMotion) {
+            enterScale.animateTo(
+                GameTokens.Motion.POPUP_OVERSHOOT,
+                tween(motion.scaledDuration(160), easing = FastOutSlowInEasing),
+            )
+            enterScale.animateTo(1f, tween(motion.scaledDuration(80), easing = FastOutSlowInEasing))
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -271,6 +295,7 @@ public fun ArrowFlowDialog(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .alpha(enterAlpha.value)
                         .background(colors.scrim)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -284,7 +309,11 @@ public fun ArrowFlowDialog(
                         .widthIn(max = GameTokens.Sizes.popupMaxWidth)
                         .fillMaxWidth()
                         .padding(horizontal = GameTokens.Spacing.dp24, vertical = GameTokens.Spacing.dp24)
-                        .pointerInput(Unit) { detectTapGestures {} },
+                        .graphicsLayer {
+                            scaleX = enterScale.value
+                            scaleY = enterScale.value
+                            alpha = enterAlpha.value
+                        }.pointerInput(Unit) { detectTapGestures {} },
                 shape = dialogShape,
                 color = colors.surface,
                 contentColor = colors.textPrimary,
@@ -311,7 +340,19 @@ public fun ArrowFlowSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
+    val motion = ArrowFlowTheme.motion
     val sheetShape = ArrowFlowTheme.shapes.sheet
+    val slideY = remember { Animatable(if (motion.reducedMotion) 0f else 180f) }
+    val enterAlpha = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        enterAlpha.animateTo(1f, tween(motion.scaledDuration(GameTokens.Motion.POPUP_OUT_MS)))
+    }
+    LaunchedEffect(Unit) {
+        if (!motion.reducedMotion) {
+            slideY.animateTo(0f, tween(motion.scaledDuration(GameTokens.Motion.POPUP_IN_MS), easing = FastOutSlowInEasing))
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -325,6 +366,7 @@ public fun ArrowFlowSheet(
                 modifier =
                     Modifier
                         .fillMaxSize()
+                        .alpha(enterAlpha.value)
                         .background(colors.scrim)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -333,7 +375,14 @@ public fun ArrowFlowSheet(
                         ),
             )
             Surface(
-                modifier = Modifier.widthIn(max = GameTokens.Sizes.contentMaxWidth).fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .widthIn(max = GameTokens.Sizes.contentMaxWidth)
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            translationY = slideY.value
+                            alpha = enterAlpha.value
+                        },
                 shape = sheetShape,
                 color = colors.surface,
                 contentColor = colors.textPrimary,
@@ -341,7 +390,10 @@ public fun ArrowFlowSheet(
                 border = BorderStroke(2.dp, colors.boardBorder),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 20.dp, vertical = 16.dp)
+                            .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Box(
@@ -373,7 +425,10 @@ private fun PopupHeaderContent(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(20.dp),
+        modifier =
+            Modifier
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PopupHeaderRow(
@@ -392,22 +447,33 @@ private fun PopupHeaderRow(
     onDismiss: () -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Box(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold),
             color = colors.navInk,
-            modifier = Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 44.dp),
         )
-        RoundIconButton(
-            iconRes = ArrowFlowIconRes.Close,
-            contentDescription = closeContentDescription,
-            onClick = onDismiss,
-            containerColor = colors.surfaceRaised,
-        )
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = MinTouchTargetSize)
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .semantics { contentDescription = closeContentDescription },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(colors.surfaceRaised, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                ArrowFlowIcon(resId = ArrowFlowIconRes.Close, contentDescription = null, size = 18.dp)
+            }
+        }
     }
 }

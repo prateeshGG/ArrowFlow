@@ -54,4 +54,5 @@
     <string name="save_progress_google_cta">Google के साथ जारी रखें</string>
     <string name="save_progress_not_now">अभी नहीं</string>
     <string name="save_progress_footer">आप बिना खाते के भी खेल सकते हैं</string>
+    <string name="settings_animation_speed">एनीमेशन गति</string>
 </resources>

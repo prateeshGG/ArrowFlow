@@ -12,6 +12,7 @@ import com.arrowflow.core.data.remote.LeaderboardEntryDto
 import com.arrowflow.core.data.repository.LeaderboardAndSocialRepository
 import com.arrowflow.core.data.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,6 +60,7 @@ public class LeaderboardViewModel
         private val analyticsTracker: AnalyticsTracker,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(LeaderboardUiState())
+        private var loadJob: Job? = null
         public val uiState: StateFlow<LeaderboardUiState> = mutableState.asStateFlow()
 
         init {
@@ -106,7 +108,8 @@ public class LeaderboardViewModel
                 mutableState.value = cur.copy(isLoading = false, entries = emptyList(), myEntry = null)
                 return
             }
-            viewModelScope.launch {
+            loadJob?.cancel()
+            loadJob = viewModelScope.launch {
                 mutableState.value = mutableState.value.copy(isLoading = true, networkError = false)
                 when (cur.boardType) {
                     LeaderboardBoardType.DAILY -> {

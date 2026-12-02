@@ -1,6 +1,7 @@
 package com.arrowflow.feature.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -148,14 +153,41 @@ public fun LevelsScreen(
                             1 -> Alignment.CenterStart
                             else -> Alignment.CenterEnd
                         }
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 36.dp),
-                        contentAlignment = alignment,
+                    val pathColor = ArrowFlowTheme.colors.boardBorder
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        LevelNodeBubble(
-                            node = node,
-                            onClick = { if (node.unlocked) onPlayLevel(node.levelIndex) },
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 36.dp),
+                            contentAlignment = alignment,
+                        ) {
+                            LevelNodeBubble(
+                                node = node,
+                                onClick = { if (node.unlocked) onPlayLevel(node.levelIndex) },
+                            )
+                        }
+                        if (idx < state.levelNodes.lastIndex) {
+                            val startFrac = when (idx % 3) { 0 -> 0.5f; 1 -> 0.22f; else -> 0.78f }
+                            val endFrac = when ((idx + 1) % 3) { 0 -> 0.5f; 1 -> 0.22f; else -> 0.78f }
+                            Canvas(modifier = Modifier.fillMaxWidth().height(26.dp)) {
+                                val path =
+                                    Path().apply {
+                                        moveTo(size.width * startFrac, 0f)
+                                        quadraticTo(size.width * 0.5f, size.height * 0.5f, size.width * endFrac, size.height)
+                                    }
+                                drawPath(
+                                    path = path,
+                                    color = pathColor,
+                                    style =
+                                        Stroke(
+                                            width = 5.dp.toPx(),
+                                            cap = StrokeCap.Round,
+                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f)),
+                                        ),
+                                )
+                            }
+                        }
                     }
                 }
             }

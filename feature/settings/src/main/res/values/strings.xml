@@ -54,4 +54,5 @@
     <string name="save_progress_google_cta">Continue with Google</string>
     <string name="save_progress_not_now">Not now</string>
     <string name="save_progress_footer">You can play without an account</string>
+    <string name="settings_animation_speed">Animation speed</string>
 </resources>

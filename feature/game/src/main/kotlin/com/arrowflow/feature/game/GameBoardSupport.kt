@@ -61,8 +61,20 @@ internal class GameWinProcessor(
         stars: Int,
         elapsed: Long,
         isPayer: Boolean,
+        isRankedDaily: Boolean = true,
     ): WinOutcomeSummary {
         activeSessionRepository.clearSession(SessionMode.DAILY)
+        if (!isRankedDaily) {
+            return WinOutcomeSummary(
+                earnedStars = stars,
+                earnedCoins = 0,
+                mistakes = state.mistakes,
+                elapsedMs = elapsed,
+                dailyScore = null,
+                dailyRank = null,
+                showResultBanner = adsManager.bannerAllowed(BannerSurface.RESULT, isPayer),
+            )
+        }
         val replay =
             ReplayResult(
                 won = true,

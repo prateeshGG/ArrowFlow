@@ -1,6 +1,9 @@
 package com.arrowflow.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -145,14 +149,27 @@ public fun CandyButton(
     val active = enabled && !isLoading
     val animatePress = isPressed && active && !motion.reducedMotion
     val faceColor = if (isPressed && active) lerp(palette.face, Color.Black, PRESSED_DARKEN_FRACTION) else palette.face
-    val bottomPadding = if (animatePress) CandyPressedLipDp else CandyBottomLipDp
-    val yOffset = if (animatePress) CandyPressedShiftDp else 0.dp
+    val pressMs = motion.scaledDuration(GameTokens.Motion.MICRO_MS)
+    val pressScale by animateFloatAsState(
+        targetValue = if (animatePress) GameTokens.Motion.PRESSED_SCALE else 1f,
+        animationSpec = tween(durationMillis = pressMs),
+        label = "candyPressScale",
+    )
+    val bottomPadding by animateDpAsState(
+        targetValue = if (animatePress) CandyPressedLipDp else CandyBottomLipDp,
+        animationSpec = tween(durationMillis = pressMs),
+        label = "candyLip",
+    )
+    val yOffset by animateDpAsState(
+        targetValue = if (animatePress) CandyPressedShiftDp else 0.dp,
+        animationSpec = tween(durationMillis = pressMs),
+        label = "candyShift",
+    )
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.scale(pressScale), propagateMinConstraints = true) {
         Box(
             modifier =
                 Modifier
-                    .fillMaxWidth()
                     .offset(y = yOffset)
                     .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = palette.minHeight)
                     .alpha(if (enabled) 1f else DISABLED_ALPHA)

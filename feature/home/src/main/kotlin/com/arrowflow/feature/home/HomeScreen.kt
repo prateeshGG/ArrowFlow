@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -234,20 +233,11 @@ private fun HomeDashboardContent(
     ) {
         ArrowFlowWordmark(title = "ArrowFlow")
 
-        Box(
-            modifier =
-                Modifier
-                    .clip(RoundedCornerShape(GameTokens.Radius.lg))
-                    .background(colors.boardPanel)
-                    .border(BorderStroke(2.dp, colors.boardBorder), RoundedCornerShape(GameTokens.Radius.lg))
-                    .padding(10.dp),
-        ) {
-            ArrowBoard(
-                board = state.heroBoard,
-                onArrowTap = { onPlayLevel(state.currentLevel) },
-                modifier = Modifier.size(196.dp),
-            )
-        }
+        ArrowBoard(
+            board = state.heroBoard,
+            onArrowTap = { onPlayLevel(state.currentLevel) },
+            modifier = Modifier.size(204.dp),
+        )
 
         GameButton(
             text = stringResource(R.string.home_play),
@@ -324,15 +314,17 @@ private fun QuickShortcutCard(
 ) {
     GameCard(modifier = modifier, onClick = onClick) {
         Row(
-            modifier = Modifier.padding(GameTokens.Spacing.dp16),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 28.dp)
+            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 26.dp)
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = ArrowFlowTheme.colors.navInk,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

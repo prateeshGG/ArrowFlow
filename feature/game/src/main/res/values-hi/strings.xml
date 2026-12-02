@@ -53,4 +53,5 @@
     <string name="game_notif_body">नया दैनिक चैलेंज तैयार होने या स्ट्रीक जोखिम में होने पर प्रतिदिन केवल एक सूचना प्राप्त करें।</string>
     <string name="game_notif_allow">अनुमति दें</string>
     <string name="game_notif_not_now">अभी नहीं</string>
+    <string name="game_copy_link">लिंक कॉपी करें</string>
 </resources>

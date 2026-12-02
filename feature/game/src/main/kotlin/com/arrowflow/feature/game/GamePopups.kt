@@ -1,6 +1,11 @@
 package com.arrowflow.feature.game
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,10 +16,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,7 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowFlowIcon
+import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowFlowSheet
 import com.arrowflow.core.designsystem.component.CandyButton
@@ -32,7 +51,6 @@ import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GamePopup
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameTextButton
-import com.arrowflow.core.designsystem.component.GameToggle
 import com.arrowflow.core.designsystem.component.HeartsRow
 import com.arrowflow.core.designsystem.component.RewardButton
 import com.arrowflow.core.designsystem.component.StarRating
@@ -76,33 +94,68 @@ internal fun PausePopup(
             modifier = Modifier.fillMaxWidth(),
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ArrowFlowIcon(resId = ArrowFlowIconRes.Sound, contentDescription = null, size = 26.dp)
-                GameToggle(
-                    checked = state.soundEnabled,
-                    onCheckedChange = onToggleSound,
-                    contentDescription = stringResource(R.string.game_sound),
-                )
-                Text(stringResource(R.string.game_sound), style = MaterialTheme.typography.bodyMedium)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ArrowFlowIcon(resId = ArrowFlowIconRes.Haptics, contentDescription = null, size = 26.dp)
-                GameToggle(
-                    checked = state.hapticsEnabled,
-                    onCheckedChange = onToggleHaptics,
-                    contentDescription = stringResource(R.string.game_haptics),
-                )
-                Text(stringResource(R.string.game_haptics), style = MaterialTheme.typography.bodyMedium)
-            }
+            PauseCircularToggle(
+                label = stringResource(R.string.game_sound),
+                iconRes = ArrowFlowIconRes.Sound,
+                enabled = state.soundEnabled,
+                onClick = { onToggleSound(!state.soundEnabled) },
+            )
+            PauseCircularToggle(
+                label = stringResource(R.string.game_haptics),
+                iconRes = ArrowFlowIconRes.Haptics,
+                enabled = state.hapticsEnabled,
+                onClick = { onToggleHaptics(!state.hapticsEnabled) },
+            )
         }
         Text(
             text = stringResource(R.string.game_paused_footer, state.levelIndex, state.lives),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textMuted,
             modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+}
+
+
+@Composable
+private fun PauseCircularToggle(
+    label: String,
+    iconRes: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) colors.primaryButtonFill else colors.surfaceRaised, CircleShape)
+                    .border(
+                        BorderStroke(2.dp, if (enabled) colors.primaryButtonLip else colors.boardBorder),
+                        CircleShape,
+                    ).clickable(role = Role.Switch, onClick = onClick)
+                    .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
+            ArrowFlowIcon(
+                resId = iconRes,
+                contentDescription = null,
+                size = 28.dp,
+                modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
+            )
+        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) colors.navInk else colors.textMuted,
         )
     }
 }
@@ -132,6 +185,7 @@ internal fun WinPopup(
             StarRating(
                 earnedStars = state.earnedStars,
                 contentDescription = "${state.earnedStars} stars",
+                arched = true,
             )
             WinRewardSummary(state = state)
             WinActionButtons(
@@ -154,11 +208,19 @@ private fun WinRewardSummary(state: GameUiState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        val motion = ArrowFlowTheme.motion
+        var coinTarget by remember(state.earnedCoins) { mutableIntStateOf(if (motion.reducedMotion) state.earnedCoins else 0) }
+        LaunchedEffect(state.earnedCoins) { coinTarget = state.earnedCoins }
+        val animatedCoins by animateIntAsState(
+            targetValue = coinTarget,
+            animationSpec = tween(durationMillis = motion.scaledDuration(GameTokens.Motion.COUNT_UP_MS)),
+            label = "coinCountUp",
+        )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ArrowFlowIcon(resId = ArrowFlowIconRes.Coin, contentDescription = null, size = 26.dp)
+            ArrowFlowIcon(resId = ArrowFlowIconRes.Coin, contentDescription = null, size = 28.dp)
             Text(
-                text = stringResource(R.string.game_coins_earned, state.earnedCoins),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                text = stringResource(R.string.game_coins_earned, animatedCoins),
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.navInk,
             )
         }
@@ -388,12 +450,17 @@ internal fun ChallengeFriendPopup(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            StarRating(earnedStars = state.earnedStars, contentDescription = "${state.earnedStars} stars")
+            StarRating(earnedStars = state.earnedStars, contentDescription = "${state.earnedStars} stars", arched = true)
             Text(
                 text = shareText,
                 style = MaterialTheme.typography.bodyLarge,
                 color = ArrowFlowTheme.colors.textPrimary,
                 textAlign = TextAlign.Center,
+            )
+            ArrowBoard(
+                board = state.board,
+                onArrowTap = {},
+                modifier = Modifier.size(136.dp),
             )
             GameButton(
                 text = stringResource(R.string.game_challenge_friend),
@@ -407,6 +474,16 @@ internal fun ChallengeFriendPopup(
                     onDismiss()
                 },
                 leadingIconRes = ArrowFlowIconRes.Share,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            GameSecondaryButton(
+                text = stringResource(R.string.game_copy_link),
+                onClick = {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    cm?.setPrimaryClip(ClipData.newPlainText("arrowflow_challenge", shareText))
+                    onDismiss()
+                },
+                leadingIconRes = ArrowFlowIconRes.CopyLink,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

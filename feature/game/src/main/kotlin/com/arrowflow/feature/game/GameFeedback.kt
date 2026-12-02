@@ -103,6 +103,14 @@ public class AndroidGameFeedback
             scope.launch {
                 try {
                     val samples = synthesizeToneSamples(freqHz = freqHz, durationMs = durationMs)
+                    val minBuf =
+                        AudioTrack
+                            .getMinBufferSize(
+                                TONE_SAMPLE_RATE_HZ,
+                                AudioFormat.CHANNEL_OUT_MONO,
+                                AudioFormat.ENCODING_PCM_16BIT,
+                            ).coerceAtLeast(0)
+                    val bufferSize = maxOf(samples.size * BYTES_PER_PCM16_SAMPLE, minBuf)
                     val track =
                         AudioTrack
                             .Builder()
@@ -119,13 +127,17 @@ public class AndroidGameFeedback
                                     .setSampleRate(TONE_SAMPLE_RATE_HZ)
                                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                                     .build(),
-                            ).setBufferSizeInBytes(samples.size * BYTES_PER_PCM16_SAMPLE)
+                            ).setBufferSizeInBytes(bufferSize)
                             .setTransferMode(AudioTrack.MODE_STATIC)
                             .build()
-                    track.write(samples, 0, samples.size)
-                    track.play()
-                    kotlinx.coroutines.delay(durationMs.toLong() + AUDIO_RELEASE_PAD_MS)
-                    track.release()
+                    try {
+                        track.write(samples, 0, samples.size)
+                        track.play()
+                        kotlinx.coroutines.delay(durationMs.toLong() + AUDIO_RELEASE_PAD_MS)
+                        runCatching { track.stop() }
+                    } finally {
+                        track.release()
+                    }
                 } catch (_: Throwable) {
                     // Ignored when audio hardware is unavailable (e.g. Robolectric).
                 }

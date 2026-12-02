@@ -1,16 +1,20 @@
 package com.arrowflow.app
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -58,6 +62,7 @@ import com.arrowflow.feature.settings.SettingsRoute
 import com.arrowflow.feature.shop.ShopRoute
 import com.arrowflow.feature.shop.ShopTab
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 import javax.inject.Inject
 import com.arrowflow.core.data.local.settings.ColorblindMode as SettingsColorblindMode
@@ -86,6 +91,32 @@ private object AppRoutes {
     ): String = "game/0?daily=true&dateUtc=$dateUtc&ranked=$isRanked"
 }
 
+private fun navigateToHome(navController: NavHostController) {
+    if (!navController.popBackStack(AppRoutes.HOME, inclusive = false)) {
+        navController.navigate(AppRoutes.HOME) {
+            popUpTo(navController.graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
+
+private fun navigateToTopLevelTab(
+    navController: NavHostController,
+    target: String,
+) {
+    if (target == AppRoutes.HOME) {
+        navigateToHome(navController)
+        return
+    }
+    navController.navigate(target) {
+        popUpTo(AppRoutes.HOME) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @AndroidEntryPoint
 public class MainActivity : ComponentActivity() {
     @Inject
@@ -94,12 +125,21 @@ public class MainActivity : ComponentActivity() {
     @Inject
     public lateinit var dailyChallengeRepository: DailyChallengeRepository
 
+    private val pendingDeepLink = MutableStateFlow<DeepLinkRoute?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        DeepLinkParser.parse(intent.dataString)?.let { pendingDeepLink.value = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val initialDeepLink = DeepLinkParser.parse(intent?.dataString)
         enableEdgeToEdge()
         setContent {
             val settings by userSettingsRepository.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
+            val liveDeepLink by pendingDeepLink.collectAsStateWithLifecycle()
             val dailyResults by dailyChallengeRepository.observeResults().collectAsStateWithLifecycle(initialValue = emptyList())
             val todayUtc by
                 produceState(initialValue = "", key1 = dailyResults) {
@@ -138,6 +178,8 @@ public class MainActivity : ComponentActivity() {
                 ) {
                     ArrowFlowAppRoot(
                         initialDeepLink = initialDeepLink,
+                        liveDeepLink = liveDeepLink,
+                        onConsumeLiveDeepLink = { pendingDeepLink.value = null },
                         showDailyBadge = dailyUnplayed,
                     )
                 }
@@ -172,12 +214,24 @@ private fun LocalizedContextWrapper(
 public fun ArrowFlowAppRoot(
     modifier: Modifier = Modifier,
     initialDeepLink: DeepLinkRoute? = null,
+    liveDeepLink: DeepLinkRoute? = null,
+    onConsumeLiveDeepLink: () -> Unit = {},
     showDailyBadge: Boolean = false,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route.orEmpty()
     val colors = ArrowFlowTheme.colors
+
+    LaunchedEffect(liveDeepLink) {
+        val route = liveDeepLink ?: return@LaunchedEffect
+        when (route) {
+            is DeepLinkRoute.DailyChallenge -> navigateToTopLevelTab(navController, AppRoutes.DAILY)
+            is DeepLinkRoute.FriendInvite -> navigateToTopLevelTab(navController, AppRoutes.LEADERBOARD)
+            is DeepLinkRoute.CampaignLevel -> navController.navigate(AppRoutes.gameCampaignRoute(route.levelIndex))
+        }
+        onConsumeLiveDeepLink()
+    }
 
     // Canonical nav bar is visible ONLY on the 4 top-level screens: Home, Daily, Ranks, Shop (UI Alignment §1.2)
     val selectedTab =
@@ -190,7 +244,8 @@ public fun ArrowFlowAppRoot(
         }
 
     Scaffold(
-        modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+        modifier = modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.statusBars,
         containerColor = colors.bg,
         contentColor = colors.textPrimary,
         bottomBar = {
@@ -199,6 +254,7 @@ public fun ArrowFlowAppRoot(
                     selectedTab = selectedTab,
                     showDailyBadge = showDailyBadge,
                     onSelectTab = { tab ->
+                        if (tab == selectedTab) return@MainBottomNavBar
                         val target =
                             when (tab) {
                                 ArrowFlowNavTab.HOME -> AppRoutes.HOME
@@ -207,20 +263,22 @@ public fun ArrowFlowAppRoot(
                                 ArrowFlowNavTab.SHOP -> AppRoutes.shopRoute(ShopTab.STORE)
                                 ArrowFlowNavTab.SETTINGS -> AppRoutes.SETTINGS
                             }
-                        navController.navigate(target) {
-                            popUpTo(AppRoutes.HOME) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigateToTopLevelTab(navController, target)
                     },
                 )
             }
         },
     ) { innerPadding ->
+        val navHostModifier =
+            if (selectedTab == null) {
+                Modifier.fillMaxSize().padding(innerPadding).navigationBarsPadding()
+            } else {
+                Modifier.fillMaxSize().padding(innerPadding)
+            }
         ArrowFlowNavGraph(
             navController = navController,
             initialDeepLink = initialDeepLink,
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = navHostModifier,
         )
     }
 }
@@ -258,6 +316,10 @@ private fun ArrowFlowNavGraph(
     NavHost(
         navController = navController,
         startDestination = AppRoutes.ONBOARDING,
+        enterTransition = { fadeIn(animationSpec = tween(200)) },
+        exitTransition = { fadeOut(animationSpec = tween(160)) },
+        popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+        popExitTransition = { fadeOut(animationSpec = tween(160)) },
         modifier = modifier,
     ) {
         addPrimaryDestinations(navController, initialDeepLink)
@@ -289,10 +351,15 @@ private fun NavGraphBuilder.addPrimaryDestinations(
     composable(AppRoutes.HOME) {
         HomeRoute(
             onPlayLevel = { lvl -> navController.navigate(AppRoutes.gameCampaignRoute(lvl)) },
-            onOpenDaily = { navController.navigate(AppRoutes.DAILY) },
-            onOpenLeaderboard = { navController.navigate(AppRoutes.LEADERBOARD) },
-            onOpenShop = { navController.navigate(AppRoutes.shopRoute(ShopTab.STORE)) },
-            onOpenThemes = { navController.navigate(AppRoutes.shopRoute(ShopTab.THEMES)) },
+            onOpenDaily = { navigateToTopLevelTab(navController, AppRoutes.DAILY) },
+            onOpenLeaderboard = { navigateToTopLevelTab(navController, AppRoutes.LEADERBOARD) },
+            onOpenShop = { navigateToTopLevelTab(navController, AppRoutes.shopRoute(ShopTab.STORE)) },
+            onOpenThemes = {
+                navController.navigate(AppRoutes.shopRoute(ShopTab.THEMES)) {
+                    popUpTo(AppRoutes.HOME) { saveState = true }
+                    launchSingleTop = true
+                }
+            },
             onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
             onOpenLevels = { navController.navigate(AppRoutes.LEVELS) },
             onOpenStreak = { navController.navigate(AppRoutes.STREAK) },
@@ -307,7 +374,7 @@ private fun NavGraphBuilder.addPrimaryDestinations(
             },
             onOpenStreak = { navController.navigate(AppRoutes.STREAK) },
             onOpenResult = { navController.navigate(AppRoutes.DAILY_RESULT) },
-            onOpenLeaderboard = { navController.navigate(AppRoutes.LEADERBOARD) },
+            onOpenLeaderboard = { navigateToTopLevelTab(navController, AppRoutes.LEADERBOARD) },
         )
     }
     composable(AppRoutes.LEADERBOARD) {
@@ -320,7 +387,7 @@ private fun NavGraphBuilder.addSecondaryDestinations(navController: NavHostContr
         LevelsRoute(
             onBack = { navController.popBackStack() },
             onPlayLevel = { lvl -> navController.navigate(AppRoutes.gameCampaignRoute(lvl)) },
-            onOpenShop = { navController.navigate(AppRoutes.shopRoute(ShopTab.STORE)) },
+            onOpenShop = { navigateToTopLevelTab(navController, AppRoutes.shopRoute(ShopTab.STORE)) },
             onOpenStreak = { navController.navigate(AppRoutes.STREAK) },
             onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
         )
@@ -337,12 +404,8 @@ private fun NavGraphBuilder.addSecondaryDestinations(navController: NavHostContr
     }
     composable(AppRoutes.DAILY_RESULT) {
         DailyResultRoute(
-            onOpenLeaderboard = { navController.navigate(AppRoutes.LEADERBOARD) },
-            onBackHome = {
-                navController.navigate(AppRoutes.HOME) {
-                    popUpTo(AppRoutes.HOME) { inclusive = true }
-                }
-            },
+            onOpenLeaderboard = { navigateToTopLevelTab(navController, AppRoutes.LEADERBOARD) },
+            onBackHome = { navigateToHome(navController) },
         )
     }
     composable(AppRoutes.PROFILE) {
@@ -407,11 +470,7 @@ private fun NavGraphBuilder.addGameDestination(navController: NavHostController)
             isDaily = isDaily,
             dailyDateUtc = dateUtc,
             isRankedDaily = isRanked,
-            onNavigateHome = {
-                navController.navigate(AppRoutes.HOME) {
-                    popUpTo(AppRoutes.HOME) { inclusive = true }
-                }
-            },
+            onNavigateHome = { navigateToHome(navController) },
             onNavigateToDaily = {
                 navController.navigate(AppRoutes.DAILY_RESULT) {
                     popUpTo(AppRoutes.DAILY) { inclusive = false }

@@ -100,6 +100,10 @@ public class SettingsViewModel
             viewModelScope.launch { userSettingsRepository.setReducedMotion(enabled) }
         }
 
+        public fun setAnimationSpeed(speed: Float) {
+            viewModelScope.launch { userSettingsRepository.setAnimationSpeed(speed) }
+        }
+
         public fun setColorblind(enabled: Boolean) {
             viewModelScope.launch {
                 userSettingsRepository.setColorblindMode(
@@ -128,7 +132,10 @@ public class SettingsViewModel
         }
 
         public fun setTheme(themeId: String) {
-            viewModelScope.launch { userSettingsRepository.setThemeId(themeId) }
+            viewModelScope.launch {
+                userSettingsRepository.setThemeId(themeId)
+                progressRepository.updateEntitlements(selectedTheme = themeId)
+            }
         }
 
         public fun openModal(modal: SettingsModal) {
@@ -162,6 +169,7 @@ public class SettingsViewModel
         public fun confirmDeleteAccount(onDeleted: () -> Unit) {
             viewModelScope.launch {
                 profileRepository.deleteAccount()
+                userSettingsRepository.clearAll()
                 mutableState.value = mutableState.value.copy(modal = SettingsModal.NONE)
                 showToast("deleted")
                 onDeleted()

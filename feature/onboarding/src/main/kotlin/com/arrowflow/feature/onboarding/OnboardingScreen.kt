@@ -1,5 +1,11 @@
 package com.arrowflow.feature.onboarding
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,6 +20,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -25,10 +32,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -137,6 +146,20 @@ public fun OnboardingScreen(
 @Composable
 private fun SplashContent() {
     val colors = ArrowFlowTheme.colors
+    val motion = ArrowFlowTheme.motion
+    val loadProgress = remember { Animatable(if (motion.reducedMotion) 0.85f else 0.15f) }
+    LaunchedEffect(Unit) {
+        if (!motion.reducedMotion) {
+            loadProgress.animateTo(0.88f, tween(durationMillis = 900))
+        }
+    }
+    val pulseTransition = rememberInfiniteTransition(label = "splashPulse")
+    val emblemScale by pulseTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (motion.reducedMotion) 1f else 1.05f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "emblemScale",
+    )
     Column(
         modifier =
             Modifier
@@ -147,7 +170,7 @@ private fun SplashContent() {
     ) {
         ArrowFlowWordmark(title = "ArrowFlow")
         Spacer(modifier = Modifier.height(GameTokens.Spacing.dp24))
-        InterlockingArrowsEmblem(modifier = Modifier.size(140.dp))
+        InterlockingArrowsEmblem(modifier = Modifier.size(140.dp).scale(emblemScale))
         Spacer(modifier = Modifier.height(GameTokens.Spacing.dp32))
         Text(
             text = stringResource(R.string.onboarding_loading),
@@ -156,7 +179,7 @@ private fun SplashContent() {
         )
         Spacer(modifier = Modifier.height(GameTokens.Spacing.dp12))
         GameProgress(
-            progress = 0.72f,
+            progress = loadProgress.value,
             modifier = Modifier.widthIn(max = 260.dp),
         )
         Spacer(modifier = Modifier.height(GameTokens.Spacing.dp24))
@@ -337,10 +360,19 @@ private fun TutorialPlayContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    val handMotion = ArrowFlowTheme.motion
+                    val handTransition = rememberInfiniteTransition(label = "handBounce")
+                    val handOffsetY by handTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = if (handMotion.reducedMotion) 0f else -4f,
+                        animationSpec = infiniteRepeatable(tween(550), RepeatMode.Reverse),
+                        label = "handY",
+                    )
                     ArrowFlowIcon(
                         resId = if (state.bumpMessageVisible) ArrowFlowIconRes.Warning else ArrowFlowIconRes.TouchHand,
                         contentDescription = null,
                         size = 28.dp,
+                        modifier = Modifier.offset(y = handOffsetY.dp),
                     )
                     val coachRes =
                         when (state.tutorialLevelIndex) {

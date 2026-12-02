@@ -39,6 +39,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arrowflow.core.designsystem.component.ArrowFlowIcon
 import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
@@ -91,6 +94,18 @@ public fun GameRoute(
         isLoading = state.isLoading,
         onFrameDrop = viewModel::onFrameDrop,
     )
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) {
+                    viewModel.setPaused(true)
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     BackHandler(enabled = state.popup == GamePopupState.NONE) {
         viewModel.setPaused(true)
@@ -227,7 +242,7 @@ public fun GameScreen(
 
         WinConfettiOverlay(
             visible = state.popup == GamePopupState.WIN,
-            reducedMotion = ArrowFlowTheme.motion.reducedMotion,
+            reducedMotion = ArrowFlowTheme.motion.reducedMotion || state.batterySaverMode,
         )
     }
 
@@ -296,7 +311,7 @@ private fun GameActionBar(
     onUndoClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = GameTokens.Spacing.dp8),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = GameTokens.Spacing.dp8),
         horizontalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp16, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

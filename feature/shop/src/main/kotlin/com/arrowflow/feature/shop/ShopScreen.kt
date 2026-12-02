@@ -638,21 +638,30 @@ private fun ThemeGridCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(swatch.boardPanel)
-                        .border(2.dp, swatch.boardBorder, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (!item.unlocked) {
-                    ArrowFlowIcon(
-                        resId = ArrowFlowIconRes.Lock,
-                        contentDescription = null,
-                        size = 20.dp,
+            Box(contentAlignment = Alignment.Center) {
+                ArrowFlowTheme(themeId = item.themeId.id) {
+                    ArrowBoard(
+                        board = remember { sampleThemePreviewBoard() },
+                        onArrowTap = { onSelectTheme(item) },
+                        modifier = Modifier.size(88.dp),
                     )
+                }
+                if (!item.unlocked) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(4.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(colors.surface.copy(alpha = 0.9f))
+                                .padding(3.dp),
+                    ) {
+                        ArrowFlowIcon(
+                            resId = ArrowFlowIconRes.Lock,
+                            contentDescription = null,
+                            size = 16.dp,
+                        )
+                    }
                 }
             }
             Text(

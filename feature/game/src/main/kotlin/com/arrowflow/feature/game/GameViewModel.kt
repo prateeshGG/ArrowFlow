@@ -94,6 +94,7 @@ public data class GameUiState(
     public val soundEnabled: Boolean = true,
     public val hapticsEnabled: Boolean = true,
     public val colorblindMode: ColorblindMode = ColorblindMode.DEFAULT,
+    public val batterySaverMode: Boolean = false,
 )
 
 @Suppress("TooManyFunctions", "LongParameterList", "LargeClass")
@@ -144,6 +145,7 @@ public class GameViewModel
         private var isPayer: Boolean = false
         private var currentStreak: Int = 0
         private var sessionGeneration: Long = 0L
+        private var winHandledForSession: Boolean = false
 
         init {
             observeSupportingFlows()
@@ -164,6 +166,7 @@ public class GameViewModel
                             soundEnabled = settings.soundEnabled,
                             hapticsEnabled = settings.hapticsEnabled,
                             colorblindMode = cb,
+                            batterySaverMode = settings.batterySaverMode,
                         )
                 }
             }
@@ -316,7 +319,8 @@ public class GameViewModel
             viewModelScope.launch {
                 val completed =
                     emitEscapeProgressFrames(
-                        reducedMotion = activeSettings.reducedMotion,
+                        reducedMotion = activeSettings.reducedMotion || activeSettings.batterySaverMode,
+                        animationSpeed = activeSettings.animationSpeed,
                         isSessionActive = { generation == sessionGeneration },
                         onProgress = { progress ->
                             mutableState.value =
@@ -367,6 +371,7 @@ public class GameViewModel
             }
             viewModelScope.launch {
                 if (state.undo()) {
+                    if (sessionTaps.isNotEmpty()) sessionTaps.removeAt(sessionTaps.lastIndex)
                     economyRepository.consumeUndo()
                     analyticsTracker.track(AnalyticsEvent.UndoUsed(mutableState.value.levelIndex))
                     hintArrowId = null
@@ -432,6 +437,7 @@ public class GameViewModel
         private suspend fun consumeGrantedUndo() {
             val state = gameState
             if (state != null && state.undo()) {
+                if (sessionTaps.isNotEmpty()) sessionTaps.removeAt(sessionTaps.lastIndex)
                 economyRepository.consumeUndo()
                 refreshBoard(state)
                 persistActiveSession(state)
@@ -455,6 +461,7 @@ public class GameViewModel
 
         public fun onBuyExtraLifeWithCoins() {
             val state = gameState ?: return
+            if (!state.isLost()) return
             viewModelScope.launch {
                 val spend =
                     progressRepository.applyInventoryDelta(
@@ -462,10 +469,18 @@ public class GameViewModel
                         amount = -EXTRA_LIFE_COIN_COST,
                         reason = "buy_extra_life",
                     )
-                if (spend is AppResult.Success && state.grantExtraLife()) {
-                    mutableState.value = mutableState.value.copy(popup = GamePopupState.NONE)
-                    refreshBoard(state)
-                    persistActiveSession(state)
+                if (spend is AppResult.Success) {
+                    if (state.grantExtraLife()) {
+                        mutableState.value = mutableState.value.copy(popup = GamePopupState.NONE)
+                        refreshBoard(state)
+                        persistActiveSession(state)
+                    } else {
+                        progressRepository.applyInventoryDelta(
+                            itemType = ProgressRepository.ITEM_COINS,
+                            amount = EXTRA_LIFE_COIN_COST,
+                            reason = "refund_extra_life",
+                        )
+                    }
                 } else {
                     showToast("not_enough_coins")
                 }
@@ -484,7 +499,7 @@ public class GameViewModel
                         reason = "double_coins:${state.levelIndex}",
                     )
                     mutableState.value =
-                        state.copy(
+                        mutableState.value.copy(
                             earnedCoins = state.earnedCoins * DOUBLE_MULTIPLIER,
                             doubleCoinsClaimed = true,
                         )
@@ -572,6 +587,8 @@ public class GameViewModel
         }
 
         private fun onLevelWon(state: GameState) {
+            if (winHandledForSession) return
+            winHandledForSession = true
             val elapsed = currentElapsedMs()
             val stars = state.stars()
             val cur = mutableState.value
@@ -588,6 +605,7 @@ public class GameViewModel
                             stars = stars,
                             elapsed = elapsed,
                             isPayer = isPayer,
+                            isRankedDaily = cur.isRankedDaily,
                         )
                     } else {
                         winProcessor.processCampaignWin(
@@ -643,6 +661,7 @@ public class GameViewModel
             elapsedMs: Long,
         ) {
             sessionGeneration++
+            winHandledForSession = false
             currentLevel = level
             gameState = state
             colorMap = GameBoardMapper.assignSixColors(level)
@@ -737,6 +756,7 @@ public class GameViewModel
 
 private suspend fun emitEscapeProgressFrames(
     reducedMotion: Boolean,
+    animationSpeed: Float = 1.0f,
     isSessionActive: () -> Boolean,
     onProgress: (Float) -> Unit,
 ): Boolean {
@@ -749,7 +769,7 @@ private suspend fun emitEscapeProgressFrames(
         if (!isSessionActive()) return false
         val remaining = 1f - (step.toFloat() / SLIDE_STEP_COUNT.toFloat())
         onProgress(1f - remaining * remaining)
-        delay(SLIDE_FRAME_DELAY_MS)
+        delay((SLIDE_FRAME_DELAY_MS / animationSpeed.coerceIn(0.5f, 1.5f)).toLong().coerceAtLeast(8L))
     }
     return isSessionActive()
 }

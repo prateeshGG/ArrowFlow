@@ -1,5 +1,10 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -182,8 +187,22 @@ public fun ArrowBoard(
     boardContentDescription: String? = null,
 ) {
     val palette = ArrowFlowTheme.palette
+    val motion = ArrowFlowTheme.motion
     val boardShape = ArrowFlowTheme.shapes.boardPanel
     val density = LocalDensity.current
+    val hasHint = board.arrows.any { it.state == ArrowVisualState.HINT }
+    val hintPulse =
+        if (hasHint && !motion.reducedMotion) {
+            val transition = rememberInfiniteTransition(label = "hintPulse")
+            transition.animateFloat(
+                initialValue = 0.75f,
+                targetValue = 1.45f,
+                animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+                label = "hintGlow",
+            ).value
+        } else {
+            1f
+        }
     val currentOnArrowTap by rememberUpdatedState(onArrowTap)
     val safeWidth = board.width.coerceAtLeast(1)
     val safeHeight = board.height.coerceAtLeast(1)
@@ -240,7 +259,7 @@ public fun ArrowBoard(
                     denseMode = cellSizeDp < DENSE_CELL_THRESHOLD_DP,
                     shadowOffsetPx = with(density) { SHADOW_OFFSET_DP.dp.toPx() },
                     outlineExtraPx = with(density) { OUTLINE_EXTRA_DP.dp.toPx() },
-                    hintAddPx = with(density) { HINT_STROKE_ADD_DP.dp.toPx() },
+                    hintAddPx = with(density) { HINT_STROKE_ADD_DP.dp.toPx() } * hintPulse,
                     showColorblindCues = colorblindMode == ColorblindMode.COLORBLIND,
                     debugOverlay = debugOverlay,
                 )

@@ -4,6 +4,9 @@ import android.app.Application
 import android.os.StrictMode
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import androidx.work.WorkManager
+import com.arrowflow.core.data.sync.DailySyncWorker
+import com.arrowflow.core.data.sync.ProgressSyncWorker
 import com.arrowflow.core.analytics.AnalyticsEvent
 import com.arrowflow.core.analytics.AnalyticsTracker
 import com.arrowflow.core.common.coroutines.DispatcherProvider
@@ -30,6 +33,9 @@ public class ArrowFlowApplication :
 
     @Inject
     public lateinit var dispatchers: DispatcherProvider
+
+    @Inject
+    public lateinit var workManager: WorkManager
 
     private val applicationScope: CoroutineScope by lazy {
         CoroutineScope(SupervisorJob() + dispatchers.io)
@@ -65,6 +71,10 @@ public class ArrowFlowApplication :
         analyticsTracker.track(AnalyticsEvent.AppOpen(sessionId = UUID.randomUUID().toString()))
         applicationScope.launch {
             userSettingsRepository.recordSessionStart()
+            runCatching {
+                DailySyncWorker.enqueue(workManager)
+                ProgressSyncWorker.enqueue(workManager)
+            }
         }
     }
 }

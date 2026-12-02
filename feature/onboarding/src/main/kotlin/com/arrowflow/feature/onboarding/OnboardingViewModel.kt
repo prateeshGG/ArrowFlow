@@ -76,6 +76,10 @@ public class OnboardingViewModel
             viewModelScope.launch {
                 val settings = userSettingsRepository.settings.first()
                 if (settings.ageVerified13Plus != null) {
+                    if (!settings.firstSession) {
+                        mutableState.value = mutableState.value.copy(completed = true)
+                        return@launch
+                    }
                     val progress = progressRepository.observeProgress().first()
                     val completedSet = progress.map { it.levelIndex }.toSet()
                     val nextTutorial =
@@ -120,7 +124,10 @@ public class OnboardingViewModel
         public fun skipTutorials() {
             val currentIndex = mutableState.value.tutorialLevelIndex
             analyticsTracker.track(AnalyticsEvent.TutorialStep("skipped_at_$currentIndex"))
-            mutableState.value = mutableState.value.copy(completed = true)
+            viewModelScope.launch {
+                userSettingsRepository.markFirstSessionCompleted()
+                mutableState.value = mutableState.value.copy(completed = true)
+            }
         }
 
         public fun tapTutorialArrow(arrowId: Int) {

@@ -53,9 +53,6 @@ class DailyScreenTest {
         composeRule.onNodeWithText("Play (offline)").assertIsDisplayed()
         composeRule.onNodeWithText("Leaderboard needs a connection").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").performClick()
-        composeRule.onNodeWithContentDescription("5 day streak").performClick()
-
         assertThat(retried).isTrue()
-        assertThat(streakOpened).isTrue()
     }
 }

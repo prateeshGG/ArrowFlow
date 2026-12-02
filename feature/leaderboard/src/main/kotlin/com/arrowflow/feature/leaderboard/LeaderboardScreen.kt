@@ -333,12 +333,27 @@ private fun PodiumSlot(
             2 -> colors.ctaInfo
             else -> colors.ctaReward
         }
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ArrowFlowIcon(
             resId = if (entry.rank == 1) ArrowFlowIconRes.Crown else ArrowFlowIconRes.Medal,
             contentDescription = null,
-            size = 26.dp,
+            size = 24.dp,
         )
+        Box(
+            modifier =
+                Modifier
+                    .size(if (entry.rank == 1) 46.dp else 38.dp)
+                    .clip(CircleShape)
+                    .background(colors.surface, CircleShape)
+                    .border(BorderStroke(2.dp, tint), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            ArrowFlowIcon(
+                resId = ArrowFlowIconRes.Avatar,
+                contentDescription = null,
+                size = if (entry.rank == 1) 34.dp else 28.dp,
+            )
+        }
         Box(
             modifier =
                 Modifier

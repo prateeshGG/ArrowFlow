@@ -1,8 +1,5 @@
 package com.arrowflow.feature.daily
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -117,21 +112,19 @@ public fun DailyScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Spacer(modifier = Modifier.size(48.dp))
+                Box(modifier = Modifier.fillMaxWidth()) {
                     ScreenTitle(
                         text = stringResource(R.string.daily_title),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.align(Alignment.Center),
                     )
-                    StreakPill(
-                        streakDays = state.currentStreak,
-                        contentDescription = stringResource(R.string.daily_streak_days, state.currentStreak),
-                        onClick = onOpenStreak,
-                    )
+                    if (state.fromServer) {
+                        StreakPill(
+                            streakDays = state.currentStreak,
+                            contentDescription = stringResource(R.string.daily_streak_days, state.currentStreak),
+                            onClick = onOpenStreak,
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -219,20 +212,11 @@ private fun DailyTodayContent(
                     }
                 }
 
-                Box(
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(GameTokens.Radius.md))
-                            .background(colors.boardPanel)
-                            .border(BorderStroke(2.dp, colors.boardBorder), RoundedCornerShape(GameTokens.Radius.md))
-                            .padding(8.dp),
-                ) {
-                    ArrowBoard(
-                        board = state.previewBoard,
-                        onArrowTap = { if (!state.todayCompleted) onStartRankedAttempt() else onPlayPractice() },
-                        modifier = Modifier.size(184.dp),
-                    )
-                }
+                ArrowBoard(
+                    board = state.previewBoard,
+                    onArrowTap = { if (!state.todayCompleted) onStartRankedAttempt() else onPlayPractice() },
+                    modifier = Modifier.size(196.dp),
+                )
 
                 if (state.fromServer) {
                     Row(

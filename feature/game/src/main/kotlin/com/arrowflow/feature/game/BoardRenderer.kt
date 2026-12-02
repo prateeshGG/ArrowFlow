@@ -43,7 +43,7 @@ import kotlin.math.roundToInt
 
 private const val MIN_ZOOM_SCALE = 1f
 private const val MAX_ZOOM_SCALE = 3.5f
-private const val ZOOM_THRESHOLD_SIZE = 12
+private const val ZOOM_THRESHOLD_SIZE = 6
 private const val RESET_SCALE_THRESHOLD = 1.01f
 private const val PAN_CLAMP_PX = 400f
 private const val MINIMAP_THRESHOLD_SIZE = 16
@@ -209,20 +209,26 @@ internal fun WinConfettiOverlay(
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val t = progress.value
-        val count = 24
+        val count = 42
         for (i in 0 until count) {
             val token = palette.arrowTokens[i % palette.arrowTokens.size]
-            val xFrac = ((i * 37) % 100) / 100f
-            val yStart = -20f
-            val yEnd = size.height * (0.25f + ((i * 19) % 55) / 100f)
-            val cx = size.width * xFrac
+            val xFrac = ((i * 37 + 11) % 94 + 3) / 100f
+            val drift = kotlin.math.sin((t * 6f + i).toDouble()).toFloat() * 18f
+            val yStart = -24f - (i % 5) * 18f
+            val yEnd = size.height * (0.28f + ((i * 19) % 62) / 100f)
+            val cx = (size.width * xFrac + drift).coerceIn(0f, size.width)
             val cy = yStart + (yEnd - yStart) * t
-            val alpha = (1f - t * 0.8f).coerceIn(0f, 1f)
-            drawCircle(
-                color = token.fill.copy(alpha = alpha),
-                radius = 7f,
-                center = Offset(cx, cy),
-            )
+            val alpha = (1f - t * 0.85f).coerceIn(0f, 1f)
+            val color = token.fill.copy(alpha = alpha)
+            if (i % 3 == 0) {
+                drawCircle(color = color, radius = 6.5f, center = Offset(cx, cy))
+            } else {
+                drawRect(
+                    color = color,
+                    topLeft = Offset(cx - 5f, cy - 3f),
+                    size = Size(if (i % 2 == 0) 12f else 8f, if (i % 2 == 0) 6f else 11f),
+                )
+            }
         }
     }
 }
