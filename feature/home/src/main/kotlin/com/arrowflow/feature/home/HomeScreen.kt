@@ -316,17 +316,19 @@ private fun QuickShortcutCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Icon above the label, centered, as in the Home reference.
     GameCard(modifier = modifier, onClick = onClick) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 26.dp)
+            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 32.dp)
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = ArrowFlowTheme.colors.navInk,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
