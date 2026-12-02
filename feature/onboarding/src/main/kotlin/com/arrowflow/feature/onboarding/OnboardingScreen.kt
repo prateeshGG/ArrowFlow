@@ -358,9 +358,15 @@ private fun TutorialPlayContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp12),
         ) {
-            GameCard {
+            // Speech bubble above the board (matches the level 1 tutorial reference).
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(colors.surface)
+                            .border(2.dp, colors.navInk, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -395,9 +401,21 @@ private fun TutorialPlayContent(
                         color = colors.navInk,
                     )
                 }
+                // Bubble tail pointing down at the board.
+                Canvas(modifier = Modifier.size(width = 20.dp, height = 10.dp)) {
+                    val tail =
+                        Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(size.width / 2f, size.height)
+                            close()
+                        }
+                    drawPath(tail, colors.surface)
+                }
             }
             ArrowBoard(
                 board = state.board,
+                escapingProgress = state.escapingProgress,
                 onArrowTap = onTapArrow,
                 boardContentDescription = stringResource(R.string.onboarding_tutorial_board_desc),
                 modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),

@@ -20,6 +20,7 @@ import com.arrowflow.core.engine.GameState
 import com.arrowflow.core.engine.MoveResult
 import com.arrowflow.core.levelgen.TutorialLevels
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,6 +54,7 @@ public data class OnboardingUiState(
     public val lives: Int = 3,
     public val hintArrowId: Int? = null,
     public val bumpMessageVisible: Boolean = false,
+    public val escapingProgress: Map<Int, Float> = emptyMap(),
     public val completed: Boolean = false,
 )
 
@@ -70,6 +72,8 @@ public class OnboardingViewModel
         public val uiState: StateFlow<OnboardingUiState> = mutableState.asStateFlow()
 
         private var gameState: GameState? = null
+
+        private var escapingIds: Set<Int> = emptySet()
         private var startMs: Long = 0L
 
         public fun initialize() {
@@ -132,20 +136,9 @@ public class OnboardingViewModel
 
         public fun tapTutorialArrow(arrowId: Int) {
             val state = gameState ?: return
+            if (arrowId in escapingIds) return
             when (val result = state.tap(arrowId)) {
-                is MoveResult.Escaped -> {
-                    val removable = state.removable()
-                    mutableState.value =
-                        mutableState.value.copy(
-                            board = buildBoardModel(state, removable.firstOrNull(), blockedId = null),
-                            lives = state.lives,
-                            hintArrowId = removable.firstOrNull(),
-                            bumpMessageVisible = false,
-                        )
-                    if (state.isWon()) {
-                        completeTutorial(state)
-                    }
-                }
+                is MoveResult.Escaped -> animateTutorialEscape(arrowId, state)
                 is MoveResult.Blocked -> {
                     mutableState.value =
                         mutableState.value.copy(
@@ -161,11 +154,47 @@ public class OnboardingViewModel
             }
         }
 
+        /**
+         * Slides the escaping arrow out over ~220 ms, the same feel as the game, instead of
+         * removing it instantly. Taps on that arrow are ignored until it has left the board.
+         */
+        private fun animateTutorialEscape(arrowId: Int, state: GameState) {
+            escapingIds = escapingIds + arrowId
+            viewModelScope.launch {
+                for (step in 1..ESCAPE_STEPS) {
+                    if (gameState !== state) return@launch
+                    val remaining = 1f - step.toFloat() / ESCAPE_STEPS.toFloat()
+                    val progress = 1f - remaining * remaining
+                    mutableState.value =
+                        mutableState.value.copy(
+                            board = buildBoardModel(state, hintId = null, blockedId = null),
+                            escapingProgress = mutableState.value.escapingProgress + (arrowId to progress),
+                        )
+                    delay(ESCAPE_FRAME_MS)
+                }
+                if (gameState !== state) return@launch
+                escapingIds = escapingIds - arrowId
+                val removable = state.removable()
+                mutableState.value =
+                    mutableState.value.copy(
+                        board = buildBoardModel(state, removable.firstOrNull(), blockedId = null),
+                        escapingProgress = mutableState.value.escapingProgress - arrowId,
+                        lives = state.lives,
+                        hintArrowId = removable.firstOrNull(),
+                        bumpMessageVisible = false,
+                    )
+                if (state.isWon()) {
+                    completeTutorial(state)
+                }
+            }
+        }
+
         private fun startTutorialBoard(levelIndex: Int) {
             val safeIndex = levelIndex.coerceIn(1, TutorialLevels.HAND_AUTHORED_COUNT)
             val tutorial = TutorialLevels.get(safeIndex)
             val state = GameState(tutorial.level)
             gameState = state
+            escapingIds = emptySet()
             startMs = timeProvider.elapsedRealtimeMs()
             val firstHint = state.removable().firstOrNull()
             analyticsTracker.track(AnalyticsEvent.TutorialStep("level_${safeIndex}_start"))
@@ -178,6 +207,7 @@ public class OnboardingViewModel
                     lives = state.lives,
                     hintArrowId = firstHint,
                     bumpMessageVisible = false,
+                    escapingProgress = emptyMap(),
                 )
         }
 
@@ -208,6 +238,8 @@ public class OnboardingViewModel
 
         private companion object {
             private const val MIN_TUTORIAL_TIME_MS: Long = 500L
+            private const val ESCAPE_STEPS: Int = 10
+            private const val ESCAPE_FRAME_MS: Long = 22L
         }
 
         private fun buildBoardModel(
@@ -217,14 +249,16 @@ public class OnboardingViewModel
         ): ArrowBoardUiModel {
             val level = state.level
             val removedIds = state.snapshot().removedArrowIds.toSet()
+            val escaping = escapingIds
             return ArrowBoardUiModel(
                 width = level.width,
                 height = level.height,
                 arrows =
                     level.arrows.mapIndexed { idx, arrow ->
-                        val removed = arrow.id in removedIds
+                        val removed = arrow.id in removedIds && arrow.id !in escaping
                         val visualState =
                             when {
+                                arrow.id in escaping -> ArrowVisualState.ESCAPING
                                 removed -> ArrowVisualState.REMOVED
                                 arrow.id == blockedId -> ArrowVisualState.BLOCKED
                                 arrow.id == hintId -> ArrowVisualState.HINT
