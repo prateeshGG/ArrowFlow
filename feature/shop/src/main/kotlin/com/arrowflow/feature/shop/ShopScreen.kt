@@ -377,35 +377,46 @@ private fun ArrowPassPlanCard(
 ) {
     val colors = ArrowFlowTheme.colors
     val shape = RoundedCornerShape(GameTokens.Radius.md)
-    Column(
-        modifier =
-            modifier
-                .height(104.dp)
-                .clip(shape)
-                .background(if (selected) colors.primaryButtonFill.copy(alpha = 0.14f) else colors.surface, shape)
-                .border(
-                    BorderStroke(if (selected) 2.5.dp else 1.5.dp, if (selected) colors.primaryButtonFill else colors.boardBorder),
-                    shape,
-                ).clickable(onClick = onClick)
-                .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
+    // Badge sits on the top edge of the card as a ribbon, as in the arrow pass reference.
+    Box(modifier = modifier.height(116.dp)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(104.dp)
+                    .align(Alignment.BottomCenter)
+                    .clip(shape)
+                    .background(if (selected) colors.primaryButtonFill.copy(alpha = 0.14f) else colors.surface, shape)
+                    .border(
+                        BorderStroke(if (selected) 2.5.dp else 1.5.dp, if (selected) colors.primaryButtonFill else colors.boardBorder),
+                        shape,
+                    ).clickable(onClick = onClick)
+                    .padding(vertical = 10.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(text = title, style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
+            Text(
+                text = price,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = colors.navInk,
+                maxLines = 1,
+            )
+        }
         if (badge != null) {
             Text(
                 text = badge,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.dangerCoral,
+                color = colors.surface,
                 maxLines = 1,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.dangerCoral)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
-        Text(text = title, style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
-        Text(
-            text = price,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = colors.navInk,
-            maxLines = 1,
-        )
     }
 }
 
