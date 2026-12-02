@@ -1,5 +1,12 @@
 package com.arrowflow.feature.game
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.text.style.TextDecoration
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -56,6 +63,7 @@ import com.arrowflow.core.designsystem.component.StarRating
 import com.arrowflow.core.designsystem.component.StatChip
 import com.arrowflow.core.designsystem.component.StreakPill
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
+import com.arrowflow.core.designsystem.theme.BodyFontFamily
 import com.arrowflow.core.designsystem.theme.GameTokens
 
 @Composable
@@ -336,6 +344,7 @@ internal fun OutOfHeartsPopup(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HeartsRow(lives = 0, contentDescription = "0 hearts", maxLives = state.maxLives)
+            BumpIllustration(modifier = Modifier.padding(vertical = 4.dp))
             Text(
                 text = stringResource(R.string.game_so_close, state.remainingArrows),
                 style = MaterialTheme.typography.titleMedium,
@@ -355,19 +364,87 @@ internal fun OutOfHeartsPopup(
                 leadingIconRes = ArrowFlowIconRes.Coin,
                 modifier = Modifier.fillMaxWidth(),
             )
-            GameTextButton(
+            Text(
                 text = stringResource(R.string.game_try_again),
-                onClick = onTryAgain,
+                style = MaterialTheme.typography.titleSmall,
                 color = colors.textMuted,
+                textDecoration = TextDecoration.Underline,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(onClick = onTryAgain)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
             )
             Text(
                 text = stringResource(R.string.game_tip_hint),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = BodyFontFamily),
                 color = colors.textMuted,
                 textAlign = TextAlign.Center,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFFE3F0EE))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
     }
+}
+
+/** Two arrows colliding with a red spark, as in the Out of Hearts reference. */
+@Composable
+private fun BumpIllustration(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(width = 200.dp, height = 56.dp)) {
+        val cy = size.height / 2f
+        val stroke = 14.dp.toPx()
+        val head = 22.dp.toPx()
+        drawBumpArrow(
+            start = Offset(size.width * 0.04f, cy),
+            end = Offset(size.width * 0.50f, cy),
+            color = Color(0xFFFF7E67),
+            stroke = stroke,
+            head = head,
+        )
+        drawBumpArrow(
+            start = Offset(size.width * 0.96f, cy),
+            end = Offset(size.width * 0.54f, cy),
+            color = Color(0xFF6F7694),
+            stroke = stroke,
+            head = head,
+        )
+        val spark = Color(0xFFFF5A5F)
+        val sx = size.width * 0.52f
+        for (angle in listOf(-60.0, 0.0, 60.0)) {
+            val rad = Math.toRadians(angle)
+            val dx = kotlin.math.cos(rad).toFloat()
+            val dy = kotlin.math.sin(rad).toFloat()
+            drawLine(
+                color = spark,
+                start = Offset(sx + dx * 22.dp.toPx(), cy + dy * 22.dp.toPx() - 6.dp.toPx()),
+                end = Offset(sx + dx * 32.dp.toPx(), cy + dy * 32.dp.toPx() - 6.dp.toPx()),
+                strokeWidth = 3.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawBumpArrow(start: Offset, end: Offset, color: Color, stroke: Float, head: Float) {
+    drawLine(color = color, start = start, end = end, strokeWidth = stroke, cap = StrokeCap.Round)
+    val delta = end - start
+    val length = delta.getDistance()
+    if (length == 0f) return
+    val u = delta / length
+    val n = Offset(-u.y, u.x)
+    val tip = end + u * (head * 0.5f)
+    val base = end - u * (head * 0.5f)
+    val path =
+        Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(base.x + n.x * head * 0.6f, base.y + n.y * head * 0.6f)
+            lineTo(base.x - n.x * head * 0.6f, base.y - n.y * head * 0.6f)
+            close()
+        }
+    drawPath(path, color)
 }
 
 @Composable
