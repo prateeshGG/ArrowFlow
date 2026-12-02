@@ -416,6 +416,7 @@ private fun TutorialPlayContent(
             ArrowBoard(
                 board = state.board,
                 escapingProgress = state.escapingProgress,
+                guideArrowId = state.hintArrowId,
                 onArrowTap = onTapArrow,
                 boardContentDescription = stringResource(R.string.onboarding_tutorial_board_desc),
                 modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),

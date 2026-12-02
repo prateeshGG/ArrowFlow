@@ -185,6 +185,8 @@ public fun ArrowBoard(
     escapingProgress: Map<Int, Float> = emptyMap(),
     debugOverlay: Boolean = false,
     boardContentDescription: String? = null,
+    /** Draws a dotted escape guide from this arrow's head to the board edge (tutorial). */
+    guideArrowId: Int? = null,
 ) {
     val palette = ArrowFlowTheme.palette
     val motion = ArrowFlowTheme.motion
@@ -270,6 +272,11 @@ public fun ArrowBoard(
                     val progress = escapingProgress[arrow.id] ?: 0f
                     drawArrow(arrow, token, palette, metrics, progress)
                 }
+            guideArrowId?.let { id ->
+                board.arrows.firstOrNull { it.id == id && it.state != ArrowVisualState.REMOVED }?.let { arrow ->
+                    drawEscapeGuide(arrow, cellSize, origin, palette.boardBorder)
+                }
+            }
         }
     }
 }
@@ -808,4 +815,30 @@ public fun ArrowFlowTailMarkBadge(
             color = markColor,
         )
     }
+}
+
+/** Dotted line from the head of [arrow] straight toward the board edge, in its facing direction. */
+private fun DrawScope.drawEscapeGuide(
+    arrow: ArrowRenderModel,
+    cellSize: Float,
+    origin: Offset,
+    color: Color,
+) {
+    val head = arrow.cells.lastOrNull() ?: return
+    val start = Offset(origin.x + (head.x + 0.5f) * cellSize, origin.y + (head.y + 0.5f) * cellSize)
+    val (dx, dy) =
+        when (arrow.headDir) {
+            ArrowBoardDirection.UP -> 0f to -1f
+            ArrowBoardDirection.DOWN -> 0f to 1f
+            ArrowBoardDirection.LEFT -> -1f to 0f
+            ArrowBoardDirection.RIGHT -> 1f to 0f
+        }
+    val reach = maxOf(size.width, size.height)
+    drawLine(
+        color = color,
+        start = start,
+        end = Offset(start.x + dx * reach, start.y + dy * reach),
+        strokeWidth = 2.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx())),
+    )
 }
