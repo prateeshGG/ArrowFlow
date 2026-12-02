@@ -193,31 +193,37 @@ public fun ProfileScreen(
                     modifier = Modifier.align(Alignment.Start),
                 )
 
-                Row(
+                // 2 x 3 grid of solid stat tiles (matches profile reference).
+                // Perfect clears, best daily rank and time played are not tracked yet: shown as a dash.
+                val statTiles =
+                    listOf(
+                        StatTileData(state.levelsCompleted.toString(), stringResource(R.string.profile_stat_levels), ArrowFlowIconRes.Podium, Color(0xFF7CC4B5)),
+                        StatTileData(state.totalStars.toString(), stringResource(R.string.profile_stat_stars), ArrowFlowIconRes.StarFull, Color(0xFFFFD36B)),
+                        StatTileData(state.bestStreak.toString(), stringResource(R.string.profile_stat_streak), ArrowFlowIconRes.Flame, Color(0xFFFFA24D)),
+                        StatTileData("—", stringResource(R.string.profile_stat_perfect), ArrowFlowIconRes.Crown, Color(0xFFB99BE8)),
+                        StatTileData("—", stringResource(R.string.profile_stat_rank), ArrowFlowIconRes.Medal, Color(0xFF7FB2EE)),
+                        StatTileData("—", stringResource(R.string.profile_stat_time), ArrowFlowIconRes.Shield, Color(0xFFFF8A78)),
+                    )
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ProfileStatTile(
-                        value = state.levelsCompleted.toString(),
-                        label = stringResource(R.string.profile_stat_levels),
-                        iconRes = ArrowFlowIconRes.Podium,
-                        tintBg = colors.primaryButtonFill.copy(alpha = 0.16f),
-                        modifier = Modifier.weight(1f),
-                    )
-                    ProfileStatTile(
-                        value = state.totalStars.toString(),
-                        label = stringResource(R.string.profile_stat_stars),
-                        iconRes = ArrowFlowIconRes.StarFull,
-                        tintBg = colors.ctaReward.copy(alpha = 0.22f),
-                        modifier = Modifier.weight(1f),
-                    )
-                    ProfileStatTile(
-                        value = state.bestStreak.toString(),
-                        label = stringResource(R.string.profile_stat_streak),
-                        iconRes = ArrowFlowIconRes.Flame,
-                        tintBg = colors.dangerCoral.copy(alpha = 0.20f),
-                        modifier = Modifier.weight(1f),
-                    )
+                    statTiles.chunked(2).forEach { rowTiles ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            rowTiles.forEach { tile ->
+                                ProfileStatTile(
+                                    value = tile.value,
+                                    label = tile.label,
+                                    iconRes = tile.iconRes,
+                                    tintBg = tile.color,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
                 }
 
                 Text(
@@ -265,6 +271,13 @@ public fun ProfileScreen(
         }
     }
 }
+
+private data class StatTileData(
+    val value: String,
+    val label: String,
+    val iconRes: Int,
+    val color: Color,
+)
 
 @Composable
 private fun ProfileStatTile(

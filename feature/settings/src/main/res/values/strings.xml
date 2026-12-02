@@ -48,6 +48,9 @@
     <string name="profile_stat_levels">Levels</string>
     <string name="profile_stat_stars">Total stars</string>
     <string name="profile_stat_streak">Best streak</string>
+    <string name="profile_stat_perfect">Perfect clears</string>
+    <string name="profile_stat_rank">Best daily rank</string>
+    <string name="profile_stat_time">Time played</string>
     <string name="profile_achievements_heading">Achievements</string>
     <string name="save_progress_title">Save your progress</string>
     <string name="save_progress_body">Sign in so you never lose levels, coins or streaks, even on a new phone.</string>
