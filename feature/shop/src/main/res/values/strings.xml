@@ -42,6 +42,7 @@
     <string name="arrow_pass_popular">POPULAR</string>
     <string name="arrow_pass_save">SAVE 58%</string>
     <string name="arrow_pass_start_trial">Start 3-day free trial</string>
+    <string name="arrow_pass_v11_cta">Available in v1.1</string>
     <string name="arrow_pass_cancel_note">Cancel anytime in Google Play. Renews automatically.</string>
     <string name="arrow_pass_try_free">TRY FREE</string>
 </resources>

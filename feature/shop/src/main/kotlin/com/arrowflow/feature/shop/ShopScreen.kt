@@ -1,5 +1,13 @@
 package com.arrowflow.feature.shop
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -187,25 +195,66 @@ private fun ArrowPassPaywallPopup(
 ) {
     val colors = ArrowFlowTheme.colors
     var selectedTier by remember { mutableStateOf(ArrowPassTier.MONTHLY) }
-    GamePopup(
-        title = stringResource(R.string.shop_arrow_pass),
-        closeContentDescription = stringResource(R.string.shop_close),
-        onDismiss = onDismiss,
-    ) {
+    // Full page (matches arrow pass reference), not a small popup.
+    PaperBackground(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(modifier = Modifier.size(44.dp))
+                Text(
+                    text = stringResource(R.string.shop_arrow_pass),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    color = colors.navInk,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier =
+                        Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(colors.surface)
+                            .clickable(
+                                onClickLabel = stringResource(R.string.shop_close),
+                                role = Role.Button,
+                                onClick = onDismiss,
+                            ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ArrowFlowIcon(
+                        resId = ArrowFlowIconRes.Close,
+                        contentDescription = null,
+                        size = 22.dp,
+                    )
+                }
+            }
+
+            ArrowPassHero()
+
             Text(
                 text = stringResource(R.string.arrow_pass_upgrade_heading),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = colors.navInk,
             )
-            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_no_ads))
-            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_hints))
-            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_themes))
-            ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_shield))
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_no_ads))
+                ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_hints))
+                ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_themes))
+                ArrowPassBenefitRow(text = stringResource(R.string.arrow_pass_benefit_shield))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -237,21 +286,24 @@ private fun ArrowPassPaywallPopup(
                 )
             }
 
-            if (enabled) {
-                GameButton(
-                    text = stringResource(R.string.arrow_pass_start_trial),
-                    onClick = onStartTrial,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.shop_arrow_pass_v11_note),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textMuted,
-                    textAlign = TextAlign.Center,
-                )
-            }
-
+            // Main button. Purchases stay off until v1.1 (arrowPassEnabled), so the
+            // button is shown disabled instead of leading to a purchase that cannot complete.
+            GameButton(
+                text = if (enabled) {
+                    stringResource(R.string.arrow_pass_start_trial)
+                } else {
+                    stringResource(R.string.arrow_pass_v11_cta)
+                },
+                onClick = onStartTrial,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = stringResource(R.string.shop_arrow_pass_v11_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+                textAlign = TextAlign.Center,
+            )
             Text(
                 text = stringResource(R.string.arrow_pass_cancel_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -265,6 +317,41 @@ private fun ArrowPassPaywallPopup(
             )
         }
     }
+}
+
+/** Tangled arrows illustration for the Arrow Pass header (matches arrow pass reference). */
+@Composable
+private fun ArrowPassHero(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(width = 220.dp, height = 120.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 12.dp.toPx()
+        val head = 20.dp.toPx()
+        drawPassArrow(Offset(w * 0.10f, h * 0.72f), Offset(w * 0.55f, h * 0.34f), Color(0xFF3C6E9F), stroke, head)
+        drawPassArrow(Offset(w * 0.28f, h * 0.90f), Offset(w * 0.78f, h * 0.88f), Color(0xFFF8AE50), stroke, head)
+        drawPassArrow(Offset(w * 0.92f, h * 0.22f), Offset(w * 0.46f, h * 0.26f), Color(0xFF9A62B0), stroke, head)
+        drawPassArrow(Offset(w * 0.56f, h * 0.98f), Offset(w * 0.22f, h * 0.52f), Color(0xFF62B0A8), stroke, head)
+        drawPassArrow(Offset(w * 0.40f, h * 0.10f), Offset(w * 0.70f, h * 0.60f), Color(0xFFFF7E67), stroke, head)
+    }
+}
+
+private fun DrawScope.drawPassArrow(start: Offset, end: Offset, color: Color, stroke: Float, head: Float) {
+    drawLine(color = color, start = start, end = end, strokeWidth = stroke, cap = StrokeCap.Round)
+    val delta = end - start
+    val length = delta.getDistance()
+    if (length == 0f) return
+    val u = delta / length
+    val n = Offset(-u.y, u.x)
+    val tip = end + u * (head * 0.5f)
+    val base = end - u * (head * 0.5f)
+    val path =
+        Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(base.x + n.x * head * 0.6f, base.y + n.y * head * 0.6f)
+            lineTo(base.x - n.x * head * 0.6f, base.y - n.y * head * 0.6f)
+            close()
+        }
+    drawPath(path, color)
 }
 
 @Composable
