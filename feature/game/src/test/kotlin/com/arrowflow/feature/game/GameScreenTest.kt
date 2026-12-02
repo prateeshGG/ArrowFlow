@@ -82,7 +82,7 @@ class GameScreenTest {
 
         composeRule.onNodeWithText("Level 5").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("3 of 3 hearts remaining").assertIsDisplayed()
-        composeRule.onNodeWithText("Hint (2)").performClick()
+        composeRule.onNodeWithContentDescription("Hint (2)").performClick()
         composeRule.onNodeWithContentDescription("Pause game").performClick()
 
         assertThat(hintClicked).isTrue()
