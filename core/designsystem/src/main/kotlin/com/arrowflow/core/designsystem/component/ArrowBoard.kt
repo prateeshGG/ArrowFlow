@@ -1,5 +1,7 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -187,6 +189,8 @@ public fun ArrowBoard(
     boardContentDescription: String? = null,
     /** Draws a dotted escape guide from this arrow's head to the board edge (tutorial). */
     guideArrowId: Int? = null,
+    /** Optional pointer icon (for example a hand) drawn over the guided arrow's head. */
+    guidePointer: Painter? = null,
 ) {
     val palette = ArrowFlowTheme.palette
     val motion = ArrowFlowTheme.motion
@@ -275,6 +279,9 @@ public fun ArrowBoard(
             guideArrowId?.let { id ->
                 board.arrows.firstOrNull { it.id == id && it.state != ArrowVisualState.REMOVED }?.let { arrow ->
                     drawEscapeGuide(arrow, cellSize, origin, palette.boardBorder)
+                    guidePointer?.let { painter ->
+                        drawGuidePointer(painter, arrow, cellSize, origin, hintPulse, palette.boardBorder)
+                    }
                 }
             }
         }
@@ -841,4 +848,27 @@ private fun DrawScope.drawEscapeGuide(
         strokeWidth = 2.dp.toPx(),
         pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx())),
     )
+}
+
+/** Pulsing ring and pointer icon on the head of the guided arrow (tutorial reference). */
+private fun DrawScope.drawGuidePointer(
+    painter: Painter,
+    arrow: ArrowRenderModel,
+    cellSize: Float,
+    origin: Offset,
+    pulse: Float,
+    ringColor: Color,
+) {
+    val head = arrow.cells.lastOrNull() ?: return
+    val center = Offset(origin.x + (head.x + 0.5f) * cellSize, origin.y + (head.y + 0.5f) * cellSize)
+    drawCircle(
+        color = ringColor,
+        radius = cellSize * 0.42f * pulse.coerceIn(0.8f, 1.2f),
+        center = center,
+        style = Stroke(width = 2.dp.toPx()),
+    )
+    val iconSize = cellSize * 0.9f
+    translate(left = center.x - iconSize * 0.15f, top = center.y - iconSize * 0.15f) {
+        with(painter) { draw(size = Size(iconSize, iconSize)) }
+    }
 }

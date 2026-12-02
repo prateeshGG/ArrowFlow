@@ -1,5 +1,6 @@
 package com.arrowflow.feature.onboarding
 
+import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -417,6 +418,7 @@ private fun TutorialPlayContent(
                 board = state.board,
                 escapingProgress = state.escapingProgress,
                 guideArrowId = state.hintArrowId,
+                guidePointer = painterResource(ArrowFlowIconRes.TouchHand),
                 onArrowTap = onTapArrow,
                 boardContentDescription = stringResource(R.string.onboarding_tutorial_board_desc),
                 modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
