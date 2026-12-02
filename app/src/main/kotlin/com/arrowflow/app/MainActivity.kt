@@ -1,7 +1,11 @@
 package com.arrowflow.app
 
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.res.AssetManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -188,6 +192,15 @@ public class MainActivity : ComponentActivity() {
     }
 }
 
+private class LocalizedActivityContext(
+    base: Context,
+    private val localizedContext: Context,
+) : ContextWrapper(base) {
+    override fun getResources(): Resources = localizedContext.resources
+
+    override fun getAssets(): AssetManager = localizedContext.assets
+}
+
 @Composable
 private fun LocalizedContextWrapper(
     languageTag: String,
@@ -195,17 +208,21 @@ private fun LocalizedContextWrapper(
 ) {
     val base = LocalContext.current
     val baseConfig = LocalConfiguration.current
-    val localized =
+    val (localizedContext, localizedConfig) =
         remember(languageTag, base, baseConfig) {
             if (languageTag.isBlank()) {
-                base
+                base to baseConfig
             } else {
                 val locale = Locale.forLanguageTag(languageTag)
                 val config = Configuration(baseConfig).apply { setLocale(locale) }
-                base.createConfigurationContext(config)
+                val resContext = base.createConfigurationContext(config)
+                LocalizedActivityContext(base = base, localizedContext = resContext) to config
             }
         }
-    CompositionLocalProvider(LocalContext provides localized) {
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfig,
+    ) {
         content()
     }
 }

@@ -293,6 +293,7 @@ private fun ArrowPassPlanCard(
     Column(
         modifier =
             modifier
+                .height(104.dp)
                 .clip(shape)
                 .background(if (selected) colors.primaryButtonFill.copy(alpha = 0.14f) else colors.surface, shape)
                 .border(
@@ -301,7 +302,7 @@ private fun ArrowPassPlanCard(
                 ).clickable(onClick = onClick)
                 .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         if (badge != null) {
             Text(
@@ -401,7 +402,7 @@ private fun StoreContent(
             leadingIconRes = ArrowFlowIconRes.Retry,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(64.dp))
     }
 }
 
@@ -564,20 +565,79 @@ private fun BoosterCoinPurchaseRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GameButton(
-            text = stringResource(R.string.shop_hint_with_coins, hintCoinPrice),
+        BoosterCoinCard(
+            title = stringResource(R.string.shop_hint_with_coins, hintCoinPrice).substringBefore(" ("),
+            coinPrice = hintCoinPrice,
+            iconRes = ArrowFlowIconRes.Hint,
             onClick = onBuyHintWithCoins,
-            leadingIconRes = ArrowFlowIconRes.Hint,
             modifier = Modifier.weight(1f),
         )
-        GameButton(
-            text = stringResource(R.string.shop_undo_with_coins, undoCoinPrice),
+        BoosterCoinCard(
+            title = stringResource(R.string.shop_undo_with_coins, undoCoinPrice).substringBefore(" ("),
+            coinPrice = undoCoinPrice,
+            iconRes = ArrowFlowIconRes.Undo,
             onClick = onBuyUndoWithCoins,
-            leadingIconRes = ArrowFlowIconRes.Undo,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun BoosterCoinCard(
+    title: String,
+    coinPrice: Int,
+    iconRes: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ArrowFlowTheme.colors
+    val pillShape = RoundedCornerShape(GameTokens.Radius.pill)
+    GameCard(
+        modifier = modifier,
+        onClick = onClick,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ArrowFlowIcon(
+                resId = iconRes,
+                contentDescription = null,
+                size = 36.dp,
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = colors.navInk,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+            )
+            Row(
+                modifier =
+                    Modifier
+                        .clip(pillShape)
+                        .background(colors.primaryButtonFill, pillShape)
+                        .border(BorderStroke(2.dp, colors.primaryButtonLip), pillShape)
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ArrowFlowIcon(
+                    resId = ArrowFlowIconRes.Coin,
+                    contentDescription = null,
+                    size = 18.dp,
+                )
+                Text(
+                    text = coinPrice.toString(),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = colors.onPrimaryButton,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

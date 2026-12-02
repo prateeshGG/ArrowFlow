@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -28,8 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +50,7 @@ import com.arrowflow.core.designsystem.theme.GameTokens
 
 /**
  * Separate Levels screen opened from Home (UI-07, matching `levels.webp`).
- * Shows winding level nodes with stars, current node, boss nodes (crown + CHALLENGE), and milestone chests.
+ * Renders a continuous winding S-road connecting stars, current node, boss crown nodes, and milestone chests.
  */
 @Composable
 public fun LevelsRoute(
@@ -137,58 +138,30 @@ public fun LevelsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             ScreenTitle(text = stringResource(R.string.home_levels_title))
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp16),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 itemsIndexed(state.levelNodes, key = { _, item -> item.levelIndex }) { idx, node ->
-                    val alignment =
-                        when (idx % 3) {
-                            0 -> Alignment.Center
-                            1 -> Alignment.CenterStart
-                            else -> Alignment.CenterEnd
-                        }
-                    val pathColor = ArrowFlowTheme.colors.boardBorder
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 36.dp),
-                            contentAlignment = alignment,
-                        ) {
-                            LevelNodeBubble(
-                                node = node,
-                                onClick = { if (node.unlocked) onPlayLevel(node.levelIndex) },
-                            )
-                        }
-                        if (idx < state.levelNodes.lastIndex) {
-                            val startFrac = when (idx % 3) { 0 -> 0.5f; 1 -> 0.22f; else -> 0.78f }
-                            val endFrac = when ((idx + 1) % 3) { 0 -> 0.5f; 1 -> 0.22f; else -> 0.78f }
-                            Canvas(modifier = Modifier.fillMaxWidth().height(26.dp)) {
-                                val path =
-                                    Path().apply {
-                                        moveTo(size.width * startFrac, 0f)
-                                        quadraticTo(size.width * 0.5f, size.height * 0.5f, size.width * endFrac, size.height)
-                                    }
-                                drawPath(
-                                    path = path,
-                                    color = pathColor,
-                                    style =
-                                        Stroke(
-                                            width = 5.dp.toPx(),
-                                            cap = StrokeCap.Round,
-                                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f)),
-                                        ),
-                                )
-                            }
-                        }
-                    }
+                    val curFrac = pathFractionForIndex(idx)
+                    val nextNode = state.levelNodes.getOrNull(idx + 1)
+                    val nextFrac = if (nextNode != null) pathFractionForIndex(idx + 1) else null
+                    val prevNode = state.levelNodes.getOrNull(idx - 1)
+                    val prevFrac = if (prevNode != null) pathFractionForIndex(idx - 1) else null
+
+                    LevelPathRow(
+                        node = node,
+                        centerFrac = curFrac,
+                        prevFrac = prevFrac,
+                        nextFrac = nextFrac,
+                        nextUnlocked = nextNode?.unlocked == true,
+                        onPlayLevel = { if (node.unlocked) onPlayLevel(node.levelIndex) },
+                    )
                 }
             }
         }
@@ -201,6 +174,84 @@ public fun LevelsScreen(
             onStart = { onStartChallengeLevel(bossLevel) },
             onDismiss = onDismissChallengeIntro,
         )
+    }
+}
+
+private fun pathFractionForIndex(idx: Int): Float =
+    when (idx % 4) {
+        0 -> 0.50f
+        1 -> 0.24f
+        2 -> 0.50f
+        else -> 0.76f
+    }
+
+@Composable
+private fun LevelPathRow(
+    node: LevelNodeUi,
+    centerFrac: Float,
+    prevFrac: Float?,
+    nextFrac: Float?,
+    nextUnlocked: Boolean,
+    onPlayLevel: () -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    val roadBorderColor = colors.boardBorder
+    val roadFillColor = if (node.unlocked && nextUnlocked) colors.primaryButtonFill.copy(alpha = 0.55f) else colors.surfaceRaised
+
+    Box(
+        modifier = Modifier.fillMaxWidth().height(126.dp),
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cx = size.width * centerFrac
+            val cy = size.height * 0.52f
+            val roadPath = Path()
+            if (prevFrac != null) {
+                val px = size.width * ((prevFrac + centerFrac) / 2f)
+                roadPath.moveTo(px, 0f)
+                roadPath.quadraticTo(cx, cy * 0.35f, cx, cy)
+            }
+            if (nextFrac != null) {
+                val nx = size.width * ((centerFrac + nextFrac) / 2f)
+                roadPath.moveTo(cx, cy)
+                roadPath.quadraticTo(cx, size.height - (size.height - cy) * 0.35f, nx, size.height)
+            }
+            drawPath(
+                path = roadPath,
+                color = roadBorderColor,
+                style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            drawPath(
+                path = roadPath,
+                color = roadFillColor,
+                style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+
+        val alignment =
+            when {
+                centerFrac < 0.35f -> Alignment.CenterStart
+                centerFrac > 0.65f -> Alignment.CenterEnd
+                else -> Alignment.Center
+            }
+        val horizontalPad = if (alignment == Alignment.Center) 0.dp else 44.dp
+
+        Box(
+            modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPad),
+            contentAlignment = alignment,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                LevelNodeBubble(node = node, onClick = onPlayLevel)
+                if (node.hasChest) {
+                    val chestOffsetX = if (centerFrac < 0.5f) 56.dp else (-56).dp
+                    ArrowFlowIcon(
+                        resId = if (node.stars > 0) ArrowFlowIconRes.ChestOpen else ArrowFlowIconRes.ChestClosed,
+                        contentDescription = stringResource(R.string.home_chest_desc),
+                        size = 34.dp,
+                        modifier = Modifier.offset(x = chestOffsetX),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -217,75 +268,69 @@ private fun LevelNodeBubble(
             node.unlocked -> colors.dangerCoral
             else -> colors.surfaceRaised
         }
+    val borderColor =
+        when {
+            node.isCurrent -> colors.primaryButtonLip
+            node.unlocked -> colors.dangerCoralLip
+            else -> colors.boardBorder
+        }
     val fg =
         when {
             node.isCurrent -> colors.onPrimaryButton
             node.unlocked -> colors.onPrimaryButton
             else -> colors.textMuted
         }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (node.hasChest) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (node.isBoss) {
             ArrowFlowIcon(
-                resId = if (node.stars > 0) ArrowFlowIconRes.ChestOpen else ArrowFlowIconRes.ChestClosed,
-                contentDescription = stringResource(R.string.home_chest_desc),
-                size = 34.dp,
+                resId = ArrowFlowIconRes.Crown,
+                contentDescription = stringResource(R.string.home_challenge_tag),
+                size = 26.dp,
+            )
+        } else if (node.stars > 0) {
+            StarRating(
+                earnedStars = node.stars,
+                contentDescription = stringResource(R.string.home_stars_desc, node.stars),
             )
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (node.isBoss) {
-                ArrowFlowIcon(
-                    resId = ArrowFlowIconRes.Crown,
-                    contentDescription = stringResource(R.string.home_challenge_tag),
-                    size = 28.dp,
+        Box(
+            modifier =
+                Modifier
+                    .size(if (node.isCurrent) 76.dp else 64.dp)
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .clip(CircleShape)
+                    .background(bg, CircleShape)
+                    .border(BorderStroke(3.dp, borderColor), CircleShape)
+                    .clickable(enabled = node.unlocked, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = node.levelIndex.toString(),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = fg,
                 )
-            } else if (node.stars > 0) {
-                StarRating(
-                    earnedStars = node.stars,
-                    contentDescription = stringResource(R.string.home_stars_desc, node.stars),
-                )
-            }
-            Box(
-                modifier =
-                    Modifier
-                        .size(if (node.isCurrent) 78.dp else 66.dp)
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                        .clip(CircleShape)
-                        .background(bg, CircleShape)
-                        .border(BorderStroke(2.5.dp, colors.boardBorder), CircleShape)
-                        .clickable(enabled = node.unlocked, onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = node.levelIndex.toString(),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = fg,
+                if (!node.unlocked) {
+                    ArrowFlowIcon(
+                        resId = ArrowFlowIconRes.Lock,
+                        contentDescription = null,
+                        size = 15.dp,
                     )
-                    if (!node.unlocked) {
-                        ArrowFlowIcon(
-                            resId = ArrowFlowIconRes.Lock,
-                            contentDescription = null,
-                            size = 16.dp,
-                        )
-                    } else if (node.isCurrent) {
-                        ArrowFlowIcon(
-                            resId = ArrowFlowIconRes.Play,
-                            contentDescription = null,
-                            size = 16.dp,
-                        )
-                    }
+                } else if (node.isCurrent) {
+                    ArrowFlowIcon(
+                        resId = ArrowFlowIconRes.Play,
+                        contentDescription = null,
+                        size = 15.dp,
+                    )
                 }
             }
-            if (node.isBoss) {
-                Text(
-                    text = stringResource(R.string.home_challenge_tag),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                    color = colors.navInk,
-                )
-            }
+        }
+        if (node.isBoss) {
+            Text(
+                text = stringResource(R.string.home_challenge_tag),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = colors.navInk,
+            )
         }
     }
 }

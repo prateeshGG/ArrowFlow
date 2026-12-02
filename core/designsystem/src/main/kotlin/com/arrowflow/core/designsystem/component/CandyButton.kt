@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -166,10 +167,14 @@ public fun CandyButton(
         label = "candyShift",
     )
 
-    Box(modifier = modifier.scale(pressScale), propagateMinConstraints = true) {
+    Box(
+        modifier = modifier.scale(pressScale),
+        propagateMinConstraints = badgeCount == null,
+    ) {
         Box(
             modifier =
                 Modifier
+                    .then(if (badgeCount != null) Modifier.fillMaxWidth() else Modifier)
                     .offset(y = yOffset)
                     .defaultMinSize(minWidth = MinTouchTargetSize, minHeight = palette.minHeight)
                     .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -205,18 +210,19 @@ public fun CandyButton(
                 modifier =
                     Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = 4.dp, y = (-6).dp)
-                        .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
+                        .offset(x = (-4).dp, y = (-8).dp)
+                        .defaultMinSize(minWidth = 26.dp, minHeight = 22.dp)
                         .clip(CircleShape)
                         .background(colors.navInk, CircleShape)
                         .border(1.5.dp, colors.surface, CircleShape)
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                        .padding(horizontal = 7.dp, vertical = 2.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "x$badgeCount",
                     color = colors.surface,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
                 )
             }
         }
@@ -304,14 +310,14 @@ private fun CandyButtonLabelRow(
         MaterialTheme.typography.labelLarge.copy(
             fontFamily = DisplayFontFamily,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 18.sp,
+            fontSize = 16.sp,
             shadow =
                 outlineColor?.let {
                     Shadow(color = it, offset = Offset(0f, 1.5f), blurRadius = 1.5f)
                 },
         )
     Row(
-        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -333,6 +339,7 @@ private fun CandyButtonLabelRow(
             text = text,
             color = tint,
             style = baseStyle,
+            textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

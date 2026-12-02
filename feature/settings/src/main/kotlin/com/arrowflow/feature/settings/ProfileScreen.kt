@@ -134,7 +134,7 @@ public fun ProfileScreen(
                     .padding(horizontal = GameTokens.Spacing.dp16),
         ) {
             GameTopBar(
-                title = stringResource(R.string.settings_profile),
+                title = stringResource(R.string.settings_profile_title),
                 navigationIcon = {
                     RoundIconButton(
                         iconRes = ArrowFlowIconRes.Back,
@@ -351,10 +351,10 @@ public fun SaveProgressPopup(
                 color = colors.textMuted,
                 textAlign = TextAlign.Center,
             )
-            GameButton(
+            GameSecondaryButton(
                 text = stringResource(R.string.save_progress_google_cta),
                 onClick = onContinueWithGoogle,
-                leadingIconRes = ArrowFlowIconRes.CheckCircle,
+                leadingIconRes = ArrowFlowIconRes.UploadPending,
                 modifier = Modifier.fillMaxWidth(),
             )
             GameTextButton(

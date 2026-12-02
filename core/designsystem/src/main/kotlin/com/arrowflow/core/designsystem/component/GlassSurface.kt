@@ -450,10 +450,10 @@ private fun PopupHeaderRow(
     Box(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
             color = colors.navInk,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 44.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 40.dp),
         )
         Box(
             modifier =

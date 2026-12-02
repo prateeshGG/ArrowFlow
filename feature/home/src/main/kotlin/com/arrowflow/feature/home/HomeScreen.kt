@@ -271,35 +271,39 @@ private fun HomeDashboardContent(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GameChip(
                 label = stringResource(R.string.home_levels_map),
                 selected = false,
                 onClick = onOpenLevels,
+                modifier = Modifier.weight(1f),
             )
             GameChip(
                 label = stringResource(R.string.home_missions),
                 selected = false,
                 onClick = onOpenMissions,
+                modifier = Modifier.weight(1f),
             )
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GameChip(
                 label = stringResource(R.string.home_daily_rewards),
                 selected = !state.dailyRewardClaimedToday,
                 onClick = onOpenDailyRewards,
+                modifier = Modifier.weight(1f),
             )
             GameChip(
                 label = stringResource(R.string.home_themes),
                 selected = false,
                 onClick = onOpenThemes,
+                modifier = Modifier.weight(1f),
             )
         }
     }

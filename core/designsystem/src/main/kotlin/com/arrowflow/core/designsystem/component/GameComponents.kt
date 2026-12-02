@@ -162,14 +162,19 @@ public fun OfflineBanner(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = GameTokens.Sizes.bannerHeight)
                     .background(colors.offlineBannerBg)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = message,
                 color = colors.offlineBannerText,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
-                maxLines = 1,
+                style =
+                    MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.5.sp,
+                        lineHeight = 18.sp,
+                    ),
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )

@@ -169,19 +169,13 @@ public fun LeaderboardScreen(
         ) {
             GameTopBar(
                 title = stringResource(R.string.lb_title),
-                actions = {
-                    GameChip(
-                        label = stringResource(R.string.lb_invite_friends),
-                        selected = false,
-                        onClick = onOpenFriends,
-                    )
-                },
             )
             LeaderboardFilterRow(
                 boardType = state.boardType,
                 scope = state.scope,
                 onSelectBoardType = onSelectBoardType,
                 onSelectScope = onSelectScope,
+                onOpenFriends = onOpenFriends,
             )
 
             LeaderboardBodyContent(
@@ -218,11 +212,13 @@ private fun LeaderboardFilterRow(
     scope: LeaderboardScope,
     onSelectBoardType: (LeaderboardBoardType) -> Unit,
     onSelectScope: (LeaderboardScope) -> Unit,
+    onOpenFriends: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             GameChip(
                 label = stringResource(R.string.lb_tab_daily),
@@ -233,6 +229,11 @@ private fun LeaderboardFilterRow(
                 label = stringResource(R.string.lb_tab_alltime),
                 selected = boardType == LeaderboardBoardType.ALL_TIME,
                 onClick = { onSelectBoardType(LeaderboardBoardType.ALL_TIME) },
+            )
+            GameChip(
+                label = stringResource(R.string.lb_invite_friends),
+                selected = false,
+                onClick = onOpenFriends,
             )
         }
         Row(
@@ -453,7 +454,10 @@ private fun FriendsDialog(
             style = MaterialTheme.typography.titleMedium,
             color = ArrowFlowTheme.colors.navInk,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             GameSecondaryButton(
                 text = stringResource(R.string.lb_copy_code),
                 onClick = {
@@ -462,7 +466,7 @@ private fun FriendsDialog(
                     onCopyCode()
                 },
                 leadingIconRes = ArrowFlowIconRes.CopyLink,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
             GameButton(
                 text = stringResource(R.string.lb_share_invite),
@@ -476,7 +480,7 @@ private fun FriendsDialog(
                     onShareInvite()
                 },
                 leadingIconRes = ArrowFlowIconRes.Share,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         OutlinedTextField(

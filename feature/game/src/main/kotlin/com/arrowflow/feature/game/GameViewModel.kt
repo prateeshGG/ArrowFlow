@@ -69,6 +69,7 @@ public data class GameUiState(
     public val levelIndex: Int = 1,
     public val dailyDateUtc: String? = null,
     public val board: ArrowBoardUiModel = ArrowBoardUiModel(4, 4, emptyList()),
+    public val initialBoard: ArrowBoardUiModel = ArrowBoardUiModel(4, 4, emptyList()),
     public val escapingProgress: Map<Int, Float> = emptyMap(),
     public val bumpedArrowId: Int? = null,
     public val lives: Int = 3,
@@ -673,6 +674,14 @@ public class GameViewModel
             sessionStartMs = timeProvider.elapsedRealtimeMs()
             hintsUsedInLevel = 0
             perfDropReportedForSession = false
+            val initialBoardPreview =
+                GameBoardMapper.toUiBoard(
+                    state = GameState(level, initialLives = state.initialLives),
+                    colorMap = colorMap,
+                    escapingIds = emptySet(),
+                    blockedArrowId = null,
+                    hintArrowId = null,
+                )
             mutableState.value =
                 mutableState.value.copy(
                     isLoading = false,
@@ -680,6 +689,7 @@ public class GameViewModel
                     isRankedDaily = isRankedDaily,
                     levelIndex = levelIndex,
                     dailyDateUtc = dailyDateUtc,
+                    initialBoard = initialBoardPreview,
                     escapingProgress = emptyMap(),
                     lives = state.lives,
                     maxLives = state.initialLives,

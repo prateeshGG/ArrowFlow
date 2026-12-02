@@ -46,6 +46,7 @@ import com.arrowflow.core.designsystem.component.RewardButton
 import com.arrowflow.core.designsystem.component.RoundIconButton
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
+import java.time.LocalDate
 
 private val WEEKDAY_HEADERS = listOf("S", "M", "T", "W", "T", "F", "S")
 
@@ -252,7 +253,12 @@ private fun StreakMilestonesRow(
 @Composable
 private fun CalendarMonthGrid(days: List<CalendarDayStatus>) {
     val colors = ArrowFlowTheme.colors
-    val rows = days.chunked(7)
+    val leadingBlanks =
+        days.firstOrNull()?.dateUtc?.let { first ->
+            runCatching { LocalDate.parse(first).dayOfWeek.value % 7 }.getOrDefault(0)
+        } ?: 0
+    val paddedCells: List<CalendarDayStatus?> = List(leadingBlanks) { null } + days
+    val rows = paddedCells.chunked(7)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         rows.forEach { week ->
             Row(
@@ -260,52 +266,56 @@ private fun CalendarMonthGrid(days: List<CalendarDayStatus>) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 week.forEach { day ->
-                    val dayNum =
-                        day.dateUtc
-                            .takeLast(2)
-                            .toIntOrNull()
-                            ?.toString() ?: ""
-                    val bg =
-                        when {
-                            day.completed -> colors.ctaReward.copy(alpha = 0.25f)
-                            day.isFreezeBridged -> colors.ctaInfo.copy(alpha = 0.25f)
-                            else -> colors.surfaceRaised
-                        }
-                    val cellShape = RoundedCornerShape(GameTokens.Radius.sm)
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .aspectRatio(1f)
-                                .clip(cellShape)
-                                .background(bg)
-                                .border(BorderStroke(1.dp, colors.boardBorder), cellShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = dayNum,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.textPrimary,
-                            )
-                            if (day.completed) {
-                                ArrowFlowIcon(
-                                    resId = ArrowFlowIconRes.NavRanks,
-                                    contentDescription = null,
-                                    size = 14.dp,
+                    if (day == null) {
+                        Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                    } else {
+                        val dayNum =
+                            day.dateUtc
+                                .takeLast(2)
+                                .toIntOrNull()
+                                ?.toString() ?: ""
+                        val bg =
+                            when {
+                                day.completed -> colors.ctaReward.copy(alpha = 0.25f)
+                                day.isFreezeBridged -> colors.ctaInfo.copy(alpha = 0.25f)
+                                else -> colors.surfaceRaised
+                            }
+                        val cellShape = RoundedCornerShape(GameTokens.Radius.sm)
+                        Box(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(cellShape)
+                                    .background(bg)
+                                    .border(BorderStroke(1.dp, colors.boardBorder), cellShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = dayNum,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.textPrimary,
                                 )
-                            } else if (day.isFreezeBridged) {
-                                ArrowFlowIcon(
-                                    resId = ArrowFlowIconRes.Shield,
-                                    contentDescription = null,
-                                    size = 14.dp,
-                                )
+                                if (day.completed) {
+                                    ArrowFlowIcon(
+                                        resId = ArrowFlowIconRes.NavRanks,
+                                        contentDescription = null,
+                                        size = 14.dp,
+                                    )
+                                } else if (day.isFreezeBridged) {
+                                    ArrowFlowIcon(
+                                        resId = ArrowFlowIconRes.Shield,
+                                        contentDescription = null,
+                                        size = 14.dp,
+                                    )
+                                }
                             }
                         }
                     }
                 }
                 repeat(7 - week.size) {
-                    Spacer(modifier = Modifier.weight(1f))
+                    Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
                 }
             }
         }

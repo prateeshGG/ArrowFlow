@@ -242,12 +242,16 @@ private fun AgeAndConsentContent(
                     onClick = onOpenManageConsent,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp12)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     GameTextButton(
                         text = stringResource(R.string.onboarding_privacy_policy),
                         onClick = { onOpenLegal("privacy") },
                         color = colors.textMuted,
                     )
+                    Text(text = "&", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
                     GameTextButton(
                         text = stringResource(R.string.onboarding_terms),
                         onClick = { onOpenLegal("terms") },
@@ -498,39 +502,48 @@ public fun NotificationPermissionSheet(
 @Composable
 public fun InterlockingArrowsEmblem(modifier: Modifier = Modifier) {
     val palette = ArrowFlowTheme.palette
+    val ink = ArrowFlowTheme.colors.navInk
     Canvas(modifier = modifier) {
         val tokens = palette.arrowTokens
-        val blue =
-            tokens.getOrNull(0)?.fill ?: androidx.compose.ui.graphics
-                .Color(0xFF3C6E9F)
-        val teal =
-            tokens.getOrNull(1)?.fill ?: androidx.compose.ui.graphics
-                .Color(0xFF62B0A8)
-        val coral =
-            tokens.getOrNull(2)?.fill ?: androidx.compose.ui.graphics
-                .Color(0xFFFF7E67)
+        val blue = tokens.getOrNull(0)?.fill ?: androidx.compose.ui.graphics.Color(0xFF3C6E9F)
+        val teal = tokens.getOrNull(1)?.fill ?: androidx.compose.ui.graphics.Color(0xFF62B0A8)
+        val coral = tokens.getOrNull(2)?.fill ?: androidx.compose.ui.graphics.Color(0xFFFF7E67)
         val stroke = size.minDimension * 0.14f
+        val outline = stroke + size.minDimension * 0.05f
+        val headW = stroke * 0.95f
+        val headL = stroke * 1.15f
 
-        val p1 =
-            Path().apply {
-                moveTo(size.width * 0.2f, size.height * 0.65f)
-                lineTo(size.width * 0.2f, size.height * 0.25f)
-                lineTo(size.width * 0.6f, size.height * 0.25f)
+        fun drawArrowSegment(path: Path, tip: Offset, dirX: Float, dirY: Float, fillColor: androidx.compose.ui.graphics.Color) {
+            drawPath(path, ink, style = Stroke(width = outline, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, fillColor, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val perpX = -dirY
+            val perpY = dirX
+            val head = Path().apply {
+                moveTo(tip.x + dirX * headL * 0.55f, tip.y + dirY * headL * 0.55f)
+                lineTo(tip.x - dirX * headL * 0.45f + perpX * headW, tip.y - dirY * headL * 0.45f + perpY * headW)
+                lineTo(tip.x - dirX * headL * 0.45f - perpX * headW, tip.y - dirY * headL * 0.45f - perpY * headW)
+                close()
             }
-        val p2 =
-            Path().apply {
-                moveTo(size.width * 0.8f, size.height * 0.35f)
-                lineTo(size.width * 0.8f, size.height * 0.75f)
-                lineTo(size.width * 0.4f, size.height * 0.75f)
-            }
-        val p3 =
-            Path().apply {
-                moveTo(size.width * 0.35f, size.height * 0.50f)
-                lineTo(size.width * 0.70f, size.height * 0.50f)
-            }
-        drawPath(p1, blue, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(p2, teal, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(p3, coral, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(coral, radius = stroke * 0.45f, center = Offset(size.width * 0.74f, size.height * 0.50f))
+            drawPath(head, ink, style = Stroke(width = size.minDimension * 0.045f, join = StrokeJoin.Round))
+            drawPath(head, fillColor)
+        }
+
+        val pBlue = Path().apply {
+            moveTo(size.width * 0.22f, size.height * 0.68f)
+            lineTo(size.width * 0.22f, size.height * 0.24f)
+            lineTo(size.width * 0.64f, size.height * 0.24f)
+        }
+        val pTeal = Path().apply {
+            moveTo(size.width * 0.78f, size.height * 0.32f)
+            lineTo(size.width * 0.78f, size.height * 0.76f)
+            lineTo(size.width * 0.36f, size.height * 0.76f)
+        }
+        val pCoral = Path().apply {
+            moveTo(size.width * 0.30f, size.height * 0.50f)
+            lineTo(size.width * 0.66f, size.height * 0.50f)
+        }
+        drawArrowSegment(pBlue, Offset(size.width * 0.68f, size.height * 0.24f), 1f, 0f, blue)
+        drawArrowSegment(pTeal, Offset(size.width * 0.32f, size.height * 0.76f), -1f, 0f, teal)
+        drawArrowSegment(pCoral, Offset(size.width * 0.70f, size.height * 0.50f), 1f, 0f, coral)
     }
 }

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowFlowIcon
-import com.arrowflow.core.designsystem.component.ArrowBoard
 import com.arrowflow.core.designsystem.component.ArrowFlowIconRes
 import com.arrowflow.core.designsystem.component.ArrowFlowSheet
 import com.arrowflow.core.designsystem.component.CandyButton
@@ -337,11 +336,6 @@ internal fun OutOfHeartsPopup(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             HeartsRow(lives = 0, contentDescription = "0 hearts", maxLives = state.maxLives)
-            ArrowFlowIcon(
-                resId = ArrowFlowIconRes.HeartEmpty,
-                contentDescription = null,
-                size = 48.dp,
-            )
             Text(
                 text = stringResource(R.string.game_so_close, state.remainingArrows),
                 style = MaterialTheme.typography.titleMedium,
@@ -354,9 +348,11 @@ internal fun OutOfHeartsPopup(
                 leadingIconRes = ArrowFlowIconRes.PlayReward,
                 modifier = Modifier.fillMaxWidth(),
             )
-            RewardButton(
+            CandyButton(
                 text = stringResource(R.string.game_use_coins_heart, state.extraLifeCoinPrice),
                 onClick = onUseCoinsHeart,
+                variant = CandyButtonVariant.REWARD,
+                leadingIconRes = ArrowFlowIconRes.Coin,
                 modifier = Modifier.fillMaxWidth(),
             )
             GameTextButton(
@@ -409,13 +405,15 @@ internal fun NeedBoosterSheet(
                 leadingIconRes = ArrowFlowIconRes.PlayReward,
                 modifier = Modifier.fillMaxWidth(),
             )
-            RewardButton(
+            CandyButton(
                 text =
                     stringResource(
                         if (isHint) R.string.game_use_coins_hint else R.string.game_use_coins_undo,
                         coinPrice,
                     ),
                 onClick = onUseCoins,
+                variant = CandyButtonVariant.REWARD,
+                leadingIconRes = ArrowFlowIconRes.Coin,
                 modifier = Modifier.fillMaxWidth(),
             )
             GameTextButton(
@@ -458,9 +456,9 @@ internal fun ChallengeFriendPopup(
                 textAlign = TextAlign.Center,
             )
             ArrowBoard(
-                board = state.board,
+                board = state.initialBoard.takeIf { it.arrows.isNotEmpty() } ?: state.board,
                 onArrowTap = {},
-                modifier = Modifier.size(136.dp),
+                modifier = Modifier.size(144.dp),
             )
             GameButton(
                 text = stringResource(R.string.game_challenge_friend),

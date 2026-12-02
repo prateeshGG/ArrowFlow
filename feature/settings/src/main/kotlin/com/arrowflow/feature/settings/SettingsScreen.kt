@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,7 +46,6 @@ import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameCard
 import com.arrowflow.core.designsystem.component.GameChip
 import com.arrowflow.core.designsystem.component.GamePopup
-import com.arrowflow.core.designsystem.component.GameRow
 import com.arrowflow.core.designsystem.component.GameSecondaryButton
 import com.arrowflow.core.designsystem.component.GameToast
 import com.arrowflow.core.designsystem.component.GameToggle
@@ -71,7 +73,6 @@ public fun SettingsRoute(
         onToggleSound = viewModel::setSound,
         onToggleHaptics = viewModel::setHaptics,
         onToggleReducedMotion = viewModel::setReducedMotion,
-        onSelectAnimationSpeed = viewModel::setAnimationSpeed,
         onToggleColorblind = viewModel::setColorblind,
         onToggleBatterySaver = viewModel::setBatterySaver,
         onToggleScreenReaderHints = viewModel::setScreenReaderHints,
@@ -85,127 +86,9 @@ public fun SettingsRoute(
         onRestorePurchases = viewModel::restorePurchases,
         onSaveProfile = viewModel::saveProfile,
         onConfirmDelete = { viewModel.confirmDeleteAccount(onDeleteAccount) },
+        onSelectAnimationSpeed = viewModel::setAnimationSpeed,
         modifier = modifier,
     )
-}
-
-@Composable
-private fun SettingsTogglesSection(
-    state: SettingsUiState,
-    onToggleSound: (Boolean) -> Unit,
-    onToggleHaptics: (Boolean) -> Unit,
-    onToggleReducedMotion: (Boolean) -> Unit,
-    onToggleColorblind: (Boolean) -> Unit,
-    onToggleBatterySaver: (Boolean) -> Unit,
-    onToggleScreenReaderHints: (Boolean) -> Unit,
-    onToggleNotifications: (Boolean) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_sound),
-            iconRes = ArrowFlowIconRes.Sound,
-            checked = state.settings.soundEnabled,
-            onCheckedChange = onToggleSound,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_haptics),
-            iconRes = ArrowFlowIconRes.Haptics,
-            checked = state.settings.hapticsEnabled,
-            onCheckedChange = onToggleHaptics,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_reduced_motion),
-            iconRes = ArrowFlowIconRes.Settings,
-            checked = state.settings.reducedMotion,
-            onCheckedChange = onToggleReducedMotion,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_colorblind),
-            iconRes = ArrowFlowIconRes.Palette,
-            checked = state.settings.colorblindMode == ColorblindMode.COLORBLIND,
-            onCheckedChange = onToggleColorblind,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_battery_saver),
-            iconRes = ArrowFlowIconRes.OfflineBolt,
-            checked = state.settings.batterySaverMode,
-            onCheckedChange = onToggleBatterySaver,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_screen_reader_hints),
-            iconRes = ArrowFlowIconRes.Hint,
-            checked = state.settings.screenReaderHints,
-            onCheckedChange = onToggleScreenReaderHints,
-        )
-        SettingsToggleRow(
-            title = stringResource(R.string.settings_notifications),
-            iconRes = ArrowFlowIconRes.Bell,
-            checked = state.settings.notificationsOptIn,
-            onCheckedChange = onToggleNotifications,
-        )
-    }
-}
-
-@Composable
-private fun SettingsAccountAndLegalSection(
-    state: SettingsUiState,
-    onOpenModal: (SettingsModal) -> Unit,
-    onRestorePurchases: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        GameRow(
-            title = stringResource(R.string.settings_profile),
-            subtitle = "${state.displayName} • ${state.countryCode}",
-            leading = {
-                ArrowFlowIcon(resId = ArrowFlowIconRes.Avatar, contentDescription = null, size = 28.dp)
-            },
-            onClick = { onOpenModal(SettingsModal.PROFILE) },
-        )
-        GameRow(
-            title = stringResource(R.string.settings_restore_purchases),
-            leading = {
-                ArrowFlowIcon(resId = ArrowFlowIconRes.Retry, contentDescription = null, size = 24.dp)
-            },
-            onClick = onRestorePurchases,
-        )
-        GameRow(
-            title = stringResource(R.string.settings_support),
-            onClick = { onOpenModal(SettingsModal.SUPPORT) },
-        )
-        GameRow(
-            title = stringResource(R.string.settings_licenses),
-            onClick = { onOpenModal(SettingsModal.LICENSES) },
-        )
-        GameRow(
-            title = stringResource(R.string.settings_privacy),
-            onClick = { onOpenModal(SettingsModal.PRIVACY) },
-        )
-        GameRow(
-            title = stringResource(R.string.settings_terms),
-            onClick = { onOpenModal(SettingsModal.TERMS) },
-        )
-        CandyButton(
-            text = stringResource(R.string.settings_delete_account),
-            onClick = { onOpenModal(SettingsModal.DELETE_CONFIRM) },
-            variant = CandyButtonVariant.DANGER,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun SettingsToast(
-    toastKey: String,
-    modifier: Modifier = Modifier,
-) {
-    val msg =
-        when (toastKey) {
-            "saved" -> stringResource(R.string.settings_toast_saved)
-            "restored" -> stringResource(R.string.settings_toast_restored)
-            "deleted" -> stringResource(R.string.settings_toast_deleted)
-            else -> stringResource(R.string.settings_toast_invalid_name)
-        }
-    GameToast(message = msg, modifier = modifier)
 }
 
 @Composable
@@ -254,46 +137,45 @@ public fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 GameCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SettingsTogglesSection(
-                            state = state,
-                            onToggleSound = onToggleSound,
-                            onToggleHaptics = onToggleHaptics,
-                            onToggleReducedMotion = onToggleReducedMotion,
-                            onToggleColorblind = onToggleColorblind,
-                            onToggleBatterySaver = onToggleBatterySaver,
-                            onToggleScreenReaderHints = onToggleScreenReaderHints,
-                            onToggleNotifications = onToggleNotifications,
-                        )
-                    }
+                    SettingsTogglesSection(
+                        state = state,
+                        onToggleSound = onToggleSound,
+                        onToggleHaptics = onToggleHaptics,
+                        onToggleReducedMotion = onToggleReducedMotion,
+                        onToggleColorblind = onToggleColorblind,
+                        onToggleBatterySaver = onToggleBatterySaver,
+                        onToggleScreenReaderHints = onToggleScreenReaderHints,
+                        onToggleNotifications = onToggleNotifications,
+                    )
                 }
+
                 GameCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         AnimationSpeedRow(
                             currentSpeed = state.settings.animationSpeed,
                             onSelectSpeed = onSelectAnimationSpeed,
                         )
-                        HorizontalDivider(color = colors.boardBorder.copy(alpha = 0.5f))
+                        SettingsDivider()
                         LanguageSelectorRow(
                             currentLang = state.settings.language,
                             onSelectLanguage = onSelectLanguage,
                         )
-                        HorizontalDivider(color = colors.boardBorder.copy(alpha = 0.5f))
+                        SettingsDivider()
                         ThemeSwatchRow(
                             currentThemeId = state.settings.themeId,
                             onSelectTheme = onSelectTheme,
                         )
                     }
                 }
+
                 GameCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SettingsAccountAndLegalSection(
-                            state = state,
-                            onOpenModal = onOpenModal,
-                            onRestorePurchases = onRestorePurchases,
-                        )
-                    }
+                    SettingsAccountAndLegalSection(
+                        state = state,
+                        onOpenModal = onOpenModal,
+                        onRestorePurchases = onRestorePurchases,
+                    )
                 }
+
                 Text(
                     text = stringResource(R.string.settings_version_footer),
                     style = MaterialTheme.typography.bodyMedium,
@@ -321,17 +203,134 @@ public fun SettingsScreen(
 }
 
 @Composable
+private fun SettingsDivider() {
+    HorizontalDivider(
+        color = ArrowFlowTheme.colors.boardBorder.copy(alpha = 0.55f),
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+}
+
+@Composable
+private fun SettingsFlatRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    titleColor: Color = ArrowFlowTheme.colors.navInk,
+    iconRes: Int? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = ArrowFlowTheme.colors
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 56.dp)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (iconRes != null) {
+            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 24.dp)
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = titleColor,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    color = colors.textMuted,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (trailing != null) {
+            trailing()
+        }
+    }
+}
+
+@Composable
+private fun SettingsTogglesSection(
+    state: SettingsUiState,
+    onToggleSound: (Boolean) -> Unit,
+    onToggleHaptics: (Boolean) -> Unit,
+    onToggleReducedMotion: (Boolean) -> Unit,
+    onToggleColorblind: (Boolean) -> Unit,
+    onToggleBatterySaver: (Boolean) -> Unit,
+    onToggleScreenReaderHints: (Boolean) -> Unit,
+    onToggleNotifications: (Boolean) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_sound),
+            iconRes = ArrowFlowIconRes.Sound,
+            checked = state.settings.soundEnabled,
+            onCheckedChange = onToggleSound,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_haptics),
+            iconRes = ArrowFlowIconRes.Haptics,
+            checked = state.settings.hapticsEnabled,
+            onCheckedChange = onToggleHaptics,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_reduced_motion),
+            iconRes = ArrowFlowIconRes.Settings,
+            checked = state.settings.reducedMotion,
+            onCheckedChange = onToggleReducedMotion,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_colorblind),
+            iconRes = ArrowFlowIconRes.Palette,
+            checked = state.settings.colorblindMode == ColorblindMode.COLORBLIND,
+            onCheckedChange = onToggleColorblind,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_battery_saver),
+            iconRes = ArrowFlowIconRes.OfflineBolt,
+            checked = state.settings.batterySaverMode,
+            onCheckedChange = onToggleBatterySaver,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_screen_reader_hints),
+            iconRes = ArrowFlowIconRes.Hint,
+            checked = state.settings.screenReaderHints,
+            onCheckedChange = onToggleScreenReaderHints,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            title = stringResource(R.string.settings_notifications),
+            iconRes = ArrowFlowIconRes.Bell,
+            checked = state.settings.notificationsOptIn,
+            onCheckedChange = onToggleNotifications,
+        )
+    }
+}
+
+@Composable
 private fun SettingsToggleRow(
     title: String,
     iconRes: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    GameRow(
+    SettingsFlatRow(
         title = title,
-        leading = {
-            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 24.dp)
-        },
+        iconRes = iconRes,
         trailing = {
             GameToggle(
                 checked = checked,
@@ -343,37 +342,50 @@ private fun SettingsToggleRow(
     )
 }
 
-
 @Composable
 private fun AnimationSpeedRow(
     currentSpeed: Float,
     onSelectSpeed: (Float) -> Unit,
 ) {
-    GameRow(
-        title = stringResource(R.string.settings_animation_speed),
-        leading = {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             ArrowFlowIcon(resId = ArrowFlowIconRes.Skip, contentDescription = null, size = 24.dp)
-        },
-        trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                GameChip(
-                    label = "0.5x",
-                    selected = currentSpeed <= 0.75f,
-                    onClick = { onSelectSpeed(0.5f) },
-                )
-                GameChip(
-                    label = "1x",
-                    selected = currentSpeed in 0.76f..1.25f,
-                    onClick = { onSelectSpeed(1.0f) },
-                )
-                GameChip(
-                    label = "1.5x",
-                    selected = currentSpeed > 1.25f,
-                    onClick = { onSelectSpeed(1.5f) },
-                )
-            }
-        },
-    )
+            Text(
+                text = stringResource(R.string.settings_animation_speed),
+                style = MaterialTheme.typography.titleMedium,
+                color = ArrowFlowTheme.colors.navInk,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GameChip(
+                label = "0.5x",
+                selected = currentSpeed <= 0.75f,
+                onClick = { onSelectSpeed(0.5f) },
+                modifier = Modifier.weight(1f),
+            )
+            GameChip(
+                label = "1x",
+                selected = currentSpeed in 0.76f..1.25f,
+                onClick = { onSelectSpeed(1.0f) },
+                modifier = Modifier.weight(1f),
+            )
+            GameChip(
+                label = "1.5x",
+                selected = currentSpeed > 1.25f,
+                onClick = { onSelectSpeed(1.5f) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
 }
 
 @Composable
@@ -382,26 +394,39 @@ private fun LanguageSelectorRow(
     onSelectLanguage: (String) -> Unit,
 ) {
     val activeHindi = currentLang.startsWith("hi")
-    GameRow(
-        title = stringResource(R.string.settings_language),
-        leading = {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             ArrowFlowIcon(resId = ArrowFlowIconRes.Globe, contentDescription = null, size = 24.dp)
-        },
-        trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GameChip(
-                    label = stringResource(R.string.settings_language_english),
-                    selected = !activeHindi,
-                    onClick = { onSelectLanguage("en") },
-                )
-                GameChip(
-                    label = stringResource(R.string.settings_language_hindi),
-                    selected = activeHindi,
-                    onClick = { onSelectLanguage("hi") },
-                )
-            }
-        },
-    )
+            Text(
+                text = stringResource(R.string.settings_language),
+                style = MaterialTheme.typography.titleMedium,
+                color = ArrowFlowTheme.colors.navInk,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GameChip(
+                label = stringResource(R.string.settings_language_english),
+                selected = !activeHindi,
+                onClick = { onSelectLanguage("en") },
+                modifier = Modifier.weight(1f),
+            )
+            GameChip(
+                label = stringResource(R.string.settings_language_hindi),
+                selected = activeHindi,
+                onClick = { onSelectLanguage("hi") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
 }
 
 @Composable
@@ -410,11 +435,9 @@ private fun ThemeSwatchRow(
     onSelectTheme: (String) -> Unit,
 ) {
     val active = ArrowFlowThemeId.fromId(currentThemeId)
-    GameRow(
+    SettingsFlatRow(
         title = stringResource(R.string.settings_theme),
-        leading = {
-            ArrowFlowIcon(resId = ArrowFlowIconRes.Palette, contentDescription = null, size = 24.dp)
-        },
+        iconRes = ArrowFlowIconRes.Palette,
         trailing = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ArrowFlowThemeId.entries.forEach { theme ->
@@ -427,7 +450,7 @@ private fun ThemeSwatchRow(
                                 .clip(CircleShape)
                                 .background(swatch.ctaPrimary)
                                 .border(
-                                    BorderStroke(if (isSelected) 3.dp else 1.dp, swatch.textPrimary),
+                                    BorderStroke(if (isSelected) 3.dp else 1.5.dp, swatch.textPrimary),
                                     CircleShape,
                                 ).clickable { onSelectTheme(theme.id) },
                     )
@@ -435,6 +458,70 @@ private fun ThemeSwatchRow(
             }
         },
     )
+}
+
+@Composable
+private fun SettingsAccountAndLegalSection(
+    state: SettingsUiState,
+    onOpenModal: (SettingsModal) -> Unit,
+    onRestorePurchases: () -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_profile),
+            subtitle = "${state.displayName} • ${state.countryCode}",
+            iconRes = ArrowFlowIconRes.Avatar,
+            onClick = { onOpenModal(SettingsModal.PROFILE) },
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_restore_purchases),
+            iconRes = ArrowFlowIconRes.Retry,
+            onClick = onRestorePurchases,
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_support),
+            onClick = { onOpenModal(SettingsModal.SUPPORT) },
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_licenses),
+            onClick = { onOpenModal(SettingsModal.LICENSES) },
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_privacy),
+            onClick = { onOpenModal(SettingsModal.PRIVACY) },
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_terms),
+            onClick = { onOpenModal(SettingsModal.TERMS) },
+        )
+        SettingsDivider()
+        SettingsFlatRow(
+            title = stringResource(R.string.settings_delete_account),
+            titleColor = colors.dangerCoralLip,
+            onClick = { onOpenModal(SettingsModal.DELETE_CONFIRM) },
+        )
+    }
+}
+
+@Composable
+private fun SettingsToast(
+    toastKey: String,
+    modifier: Modifier = Modifier,
+) {
+    val msg =
+        when (toastKey) {
+            "saved" -> stringResource(R.string.settings_toast_saved)
+            "restored" -> stringResource(R.string.settings_toast_restored)
+            "deleted" -> stringResource(R.string.settings_toast_deleted)
+            else -> stringResource(R.string.settings_toast_invalid_name)
+        }
+    GameToast(message = msg, modifier = modifier)
 }
 
 @Composable
