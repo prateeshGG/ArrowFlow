@@ -164,13 +164,13 @@ public fun ProfileScreen(
                     Box(
                         modifier =
                             Modifier
-                                .size(76.dp)
+                                .size(96.dp)
                                 .clip(CircleShape)
                                 .background(colors.surface)
                                 .border(BorderStroke(2.dp, colors.boardBorder), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ArrowFlowIcon(resId = ArrowFlowIconRes.Avatar, contentDescription = null, size = 56.dp)
+                        ArrowFlowIcon(resId = ArrowFlowIconRes.Avatar, contentDescription = null, size = 72.dp)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
@@ -246,27 +246,30 @@ public fun ProfileScreen(
                     }
                 }
 
-                GameCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.save_progress_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.navInk,
-                        )
-                        GameSecondaryButton(
-                            text = stringResource(R.string.save_progress_google_cta),
-                            onClick = onOpenSignIn,
-                            leadingIconRes = ArrowFlowIconRes.UploadPending,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-
                 Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Sign-in band pinned above the content (profile reference).
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(colors.boardBorder.copy(alpha = 0.35f))
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.save_progress_title),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.navInk,
+                )
+                GameSecondaryButton(
+                    text = stringResource(R.string.save_progress_google_cta),
+                    onClick = onOpenSignIn,
+                    leadingIconRes = ArrowFlowIconRes.UploadPending,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
