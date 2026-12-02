@@ -174,7 +174,7 @@ public fun ProfileScreen(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "${state.displayName.ifBlank { stringResource(R.string.profile_guest_name) }} • ${state.countryCode}",
+                            text = "${state.displayName.ifBlank { stringResource(R.string.profile_guest_name) }} ${countryFlag(state.countryCode)}",
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                             color = colors.navInk,
                         )
@@ -273,6 +273,13 @@ public fun ProfileScreen(
             }
         }
     }
+}
+
+/** Turns a two-letter country code (e.g. "IN") into its flag emoji; empty if the code is not two letters. */
+private fun countryFlag(code: String): String {
+    val letters = code.trim().uppercase()
+    if (letters.length != 2 || !letters.all { it in 'A'..'Z' }) return ""
+    return letters.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
 }
 
 private data class StatTileData(
