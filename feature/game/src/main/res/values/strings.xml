@@ -26,6 +26,8 @@
     <string name="game_watch_ad_double">Watch ad: double coins x2</string>
     <string name="game_replay">Replay</string>
     <string name="game_challenge_friend">Challenge a friend</string>
+    <string name="game_toggle_on">On</string>
+    <string name="game_toggle_off">Off</string>
     <string name="game_out_of_hearts">Out of Hearts</string>
     <string name="game_so_close">So close! %1$d arrows left.</string>
     <string name="game_watch_ad_heart">Watch ad: +1 Heart</string>

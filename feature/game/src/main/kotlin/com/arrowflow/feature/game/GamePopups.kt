@@ -164,6 +164,11 @@ private fun PauseCircularToggle(
             style = MaterialTheme.typography.bodyMedium,
             color = if (enabled) colors.navInk else colors.textMuted,
         )
+        Text(
+            text = stringResource(if (enabled) R.string.game_toggle_on else R.string.game_toggle_off),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (enabled) colors.primaryButtonFill else colors.textMuted,
+        )
     }
 }
 

@@ -26,6 +26,8 @@
     <string name="game_watch_ad_double">विज्ञापन देखें: दोगुने सिक्के x2</string>
     <string name="game_replay">फिर से खेलें</string>
     <string name="game_challenge_friend">मित्र को चुनौती दें</string>
+    <string name="game_toggle_on">चालू</string>
+    <string name="game_toggle_off">बंद</string>
     <string name="game_out_of_hearts">दिल समाप्त</string>
     <string name="game_so_close">बहुत करीब! %1$d तीर शेष।</string>
     <string name="game_watch_ad_heart">विज्ञापन देखें: +1 दिल</string>
