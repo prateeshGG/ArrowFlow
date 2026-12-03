@@ -347,7 +347,7 @@ private fun ArrowFlowNavGraph(
         modifier = modifier,
     ) {
         addPrimaryDestinations(navController, initialDeepLink)
-        addSecondaryDestinations(navController)
+        addSecondaryDestinations(navController, onArrowPassOpenChanged)
         addGameDestination(navController)
     }
 }
@@ -406,7 +406,10 @@ private fun NavGraphBuilder.addPrimaryDestinations(
     }
 }
 
-private fun NavGraphBuilder.addSecondaryDestinations(navController: NavHostController) {
+private fun NavGraphBuilder.addSecondaryDestinations(
+    navController: NavHostController,
+    onArrowPassOpenChanged: (Boolean) -> Unit,
+) {
     composable(AppRoutes.LEVELS) {
         LevelsRoute(
             onBack = { navController.popBackStack() },
