@@ -223,7 +223,7 @@ private fun ArrowPassPaywallPopup(
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(colors.surface)
+                            .background(colors.surfaceRaised)
                             .clickable(
                                 onClickLabel = stringResource(R.string.shop_close),
                                 role = Role.Button,
