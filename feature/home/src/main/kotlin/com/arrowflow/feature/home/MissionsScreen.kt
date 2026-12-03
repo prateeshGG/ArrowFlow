@@ -1,5 +1,6 @@
 package com.arrowflow.feature.home
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -178,6 +179,7 @@ private fun MissionCard(
                     color = colors.textMuted,
                 )
             }
+            Box(modifier = Modifier.width(88.dp), contentAlignment = Alignment.Center) {
             if (mission.claimed) {
                 ArrowFlowIcon(
                     resId = ArrowFlowIconRes.CheckCircle,
@@ -202,6 +204,7 @@ private fun MissionCard(
                         color = colors.navInk,
                     )
                 }
+            }
             }
         }
     }
