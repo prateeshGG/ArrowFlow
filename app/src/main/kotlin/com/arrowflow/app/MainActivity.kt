@@ -26,6 +26,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
@@ -238,6 +240,8 @@ public fun ArrowFlowAppRoot(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route.orEmpty()
+    // Set while the Arrow Pass page is open over the shop; hides the tab bar.
+    var arrowPassOpen by remember { mutableStateOf(false) }
     val colors = ArrowFlowTheme.colors
 
     LaunchedEffect(liveDeepLink) {
@@ -253,6 +257,7 @@ public fun ArrowFlowAppRoot(
     // Canonical nav bar is visible ONLY on the 4 top-level screens: Home, Daily, Ranks, Shop (UI Alignment §1.2)
     val selectedTab =
         when {
+            arrowPassOpen -> null
             currentRoute == AppRoutes.HOME -> ArrowFlowNavTab.HOME
             currentRoute == AppRoutes.DAILY -> ArrowFlowNavTab.DAILY
             currentRoute == AppRoutes.LEADERBOARD -> ArrowFlowNavTab.LEADERBOARD
@@ -295,6 +300,7 @@ public fun ArrowFlowAppRoot(
         ArrowFlowNavGraph(
             navController = navController,
             initialDeepLink = initialDeepLink,
+            onArrowPassOpenChanged = { arrowPassOpen = it },
             modifier = navHostModifier,
         )
     }
@@ -328,6 +334,7 @@ private fun MainBottomNavBar(
 private fun ArrowFlowNavGraph(
     navController: NavHostController,
     initialDeepLink: DeepLinkRoute?,
+    onArrowPassOpenChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -443,7 +450,7 @@ private fun NavGraphBuilder.addSecondaryDestinations(navController: NavHostContr
     ) { entry ->
         val rawTab = entry.arguments?.getString("tab") ?: ShopTab.STORE.name
         val tab = runCatching { ShopTab.valueOf(rawTab) }.getOrDefault(ShopTab.STORE)
-        ShopRoute(initialTab = tab)
+        ShopRoute(initialTab = tab, onArrowPassOpenChanged = onArrowPassOpenChanged)
     }
     composable(AppRoutes.SETTINGS) {
         SettingsRoute(

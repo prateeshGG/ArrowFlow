@@ -1,5 +1,6 @@
 package com.arrowflow.feature.shop
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -74,12 +75,21 @@ import com.arrowflow.core.designsystem.theme.GameTokens
 public fun ShopRoute(
     modifier: Modifier = Modifier,
     initialTab: ShopTab = ShopTab.STORE,
+    onArrowPassOpenChanged: (Boolean) -> Unit = {},
     viewModel: ShopViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(initialTab) {
         viewModel.selectTab(initialTab)
+    }
+
+    // Arrow Pass is a full page over the shop: tell the app shell so it can hide the tab bar.
+    LaunchedEffect(state.showArrowPassPreview) {
+        onArrowPassOpenChanged(state.showArrowPassPreview)
+    }
+    DisposableEffect(Unit) {
+        onDispose { onArrowPassOpenChanged(false) }
     }
 
     ShopScreen(
