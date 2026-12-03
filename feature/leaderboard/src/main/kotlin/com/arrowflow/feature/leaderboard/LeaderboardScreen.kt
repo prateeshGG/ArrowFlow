@@ -230,9 +230,8 @@ private fun LeaderboardFilterRow(
                 selected = boardType == LeaderboardBoardType.ALL_TIME,
                 onClick = { onSelectBoardType(LeaderboardBoardType.ALL_TIME) },
             )
-            GameChip(
-                label = stringResource(R.string.lb_invite_friends),
-                selected = false,
+            GameTextButton(
+                text = stringResource(R.string.lb_invite_friends),
                 onClick = onOpenFriends,
             )
         }
