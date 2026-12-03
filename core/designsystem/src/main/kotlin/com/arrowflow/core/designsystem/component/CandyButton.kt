@@ -64,7 +64,7 @@ private val CandyHighlightHeightDp = 10.dp
 private const val DARKEN_LIP_FRACTION = 0.22f
 private const val PRESSED_DARKEN_FRACTION = 0.08f
 private const val TOP_HIGHLIGHT_ALPHA = 0.22f
-private const val DISABLED_ALPHA = 0.40f
+private const val DISABLED_ALPHA = 0.65f
 
 /**
  * Semantic variants for [CandyButton].
