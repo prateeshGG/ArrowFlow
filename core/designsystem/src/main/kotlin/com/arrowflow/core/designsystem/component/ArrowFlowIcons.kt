@@ -58,6 +58,7 @@ public object ArrowFlowIconRes {
     @DrawableRes public val Share: Int = R.drawable.ic_share
     @DrawableRes public val CopyLink: Int = R.drawable.ic_copy_link
     @DrawableRes public val Podium: Int = R.drawable.ic_podium
+    @DrawableRes public val Clock: Int = R.drawable.ic_clock
     @DrawableRes public val Friends: Int = R.drawable.ic_friends
     @DrawableRes public val Avatar: Int = R.drawable.ic_avatar
     @DrawableRes public val Flag: Int = R.drawable.ic_flag

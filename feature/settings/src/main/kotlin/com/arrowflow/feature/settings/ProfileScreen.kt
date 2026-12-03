@@ -202,7 +202,7 @@ public fun ProfileScreen(
                         StatTileData(state.bestStreak.toString(), stringResource(R.string.profile_stat_streak), ArrowFlowIconRes.Flame, Color(0xFFFFA24D)),
                         StatTileData("—", stringResource(R.string.profile_stat_perfect), ArrowFlowIconRes.Crown, Color(0xFFB99BE8)),
                         StatTileData("—", stringResource(R.string.profile_stat_rank), ArrowFlowIconRes.Medal, Color(0xFF7FB2EE)),
-                        StatTileData("—", stringResource(R.string.profile_stat_time), ArrowFlowIconRes.Shield, Color(0xFFFF8A78)),
+                        StatTileData("—", stringResource(R.string.profile_stat_time), ArrowFlowIconRes.Clock, Color(0xFFFF8A78)),
                     )
                 Column(
                     modifier = Modifier.fillMaxWidth(),
