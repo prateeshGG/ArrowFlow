@@ -455,7 +455,8 @@ private fun PopupHeaderRow(
             style = MaterialTheme.typography.titleLarge.copy(fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
             color = colors.navInk,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 40.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
+            maxLines = 2,
         )
         Box(
             modifier =
