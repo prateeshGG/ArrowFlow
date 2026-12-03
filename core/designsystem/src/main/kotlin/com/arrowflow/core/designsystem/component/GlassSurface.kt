@@ -1,5 +1,6 @@
 package com.arrowflow.core.designsystem.component
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -392,6 +393,7 @@ public fun ArrowFlowSheet(
                 Column(
                     modifier =
                         Modifier
+                            .navigationBarsPadding()
                             .padding(horizontal = 20.dp, vertical = 16.dp)
                             .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
