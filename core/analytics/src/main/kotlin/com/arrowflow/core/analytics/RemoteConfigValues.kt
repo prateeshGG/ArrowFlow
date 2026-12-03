@@ -57,7 +57,7 @@ public data class RemoteConfigValues(
         public const val DEFAULT_INTERSTITIAL_START_LEVEL: Int = 6
         public const val DEFAULT_INTERSTITIAL_CADENCE: Int = 3
         public const val DEFAULT_INTERSTITIAL_MIN_GAP_SEC: Int = 90
-        public const val DEFAULT_HINT_COIN_PRICE: Int = 50
+        public const val DEFAULT_HINT_COIN_PRICE: Int = 40
         public const val DEFAULT_UNDO_COIN_PRICE: Int = 30
         public const val DEFAULT_STARTER_PACK_TRIGGER_LEVEL: Int = 10
         public const val DEFAULT_LIVES_COUNT: Int = 3

@@ -23,7 +23,7 @@ public data class EconomyState(
     public val undoCoinPrice: Int = DEFAULT_UNDO_COIN_PRICE,
 ) {
     public companion object {
-        public const val DEFAULT_HINT_COIN_PRICE: Int = 50
+        public const val DEFAULT_HINT_COIN_PRICE: Int = 40
         public const val DEFAULT_UNDO_COIN_PRICE: Int = 30
     }
 }

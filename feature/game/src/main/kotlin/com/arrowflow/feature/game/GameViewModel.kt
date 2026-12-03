@@ -40,6 +40,7 @@ import javax.inject.Inject
 import com.arrowflow.core.data.local.settings.ColorblindMode as SettingsColorblindMode
 
 private const val EXTRA_LIFE_COIN_COST = 90
+private const val EXTRA_LIFE_COIN_HEARTS = 3
 private const val SLIDE_STEP_COUNT = 12
 private const val SLIDE_FRAME_DELAY_MS = 16L
 private const val REDUCED_MOTION_ESCAPE_MS = 16L
@@ -78,7 +79,7 @@ public data class GameUiState(
     public val coins: Int = 0,
     public val hintsAvailable: Int = 0,
     public val undosAvailable: Int = 0,
-    public val hintCoinPrice: Int = 50,
+    public val hintCoinPrice: Int = 40,
     public val undoCoinPrice: Int = 30,
     public val extraLifeCoinPrice: Int = EXTRA_LIFE_COIN_COST,
     public val earnedStars: Int = 0,
@@ -471,7 +472,7 @@ public class GameViewModel
                         reason = "buy_extra_life",
                     )
                 if (spend is AppResult.Success) {
-                    if (state.grantExtraLife()) {
+                    if (state.grantExtraLife(hearts = EXTRA_LIFE_COIN_HEARTS)) {
                         mutableState.value = mutableState.value.copy(popup = GamePopupState.NONE)
                         refreshBoard(state)
                         persistActiveSession(state)

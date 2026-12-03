@@ -160,11 +160,11 @@ public class GameState(
      *
      * @return `true` if life was restored to `1`, or `false` if not eligible.
      */
-    public fun grantExtraLife(): Boolean {
+    public fun grantExtraLife(hearts: Int = 1): Boolean {
         if (isWon() || lives != 0) {
             return false
         }
-        lives = 1
+        lives = hearts.coerceAtLeast(1)
         return true
     }
 
