@@ -331,7 +331,7 @@ private fun TutorialPlayContent(
                 .fillMaxSize()
                 .padding(GameTokens.Spacing.dp16),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Top,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -356,8 +356,9 @@ private fun TutorialPlayContent(
         }
 
         Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp12),
+            verticalArrangement = Arrangement.spacedBy(GameTokens.Spacing.dp12, Alignment.CenterVertically),
         ) {
             // Speech bubble above the board (matches the level 1 tutorial reference).
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
