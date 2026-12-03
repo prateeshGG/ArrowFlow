@@ -243,6 +243,7 @@ public fun ProfileScreen(
                         AchievementBadge(unlocked = state.bestStreak >= 3, iconRes = ArrowFlowIconRes.Flame)
                         AchievementBadge(unlocked = state.levelsCompleted >= 10, iconRes = ArrowFlowIconRes.Crown)
                         AchievementBadge(unlocked = state.bestStreak >= 14, iconRes = ArrowFlowIconRes.Shield)
+                        AchievementBadge(unlocked = state.levelsCompleted >= 25, iconRes = ArrowFlowIconRes.Podium)
                     }
                 }
 
@@ -318,7 +319,7 @@ private fun ProfileStatTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = colors.textMuted,
+            color = colors.navInk,
             textAlign = TextAlign.Center,
             maxLines = 2,
         )

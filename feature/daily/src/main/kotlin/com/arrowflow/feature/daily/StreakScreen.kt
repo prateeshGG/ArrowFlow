@@ -235,7 +235,7 @@ private fun StreakMilestonesRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     ArrowFlowIcon(
-                        resId = if (achieved) ArrowFlowIconRes.StarFull else ArrowFlowIconRes.Lock,
+                        resId = if (achieved) ArrowFlowIconRes.Medal else ArrowFlowIconRes.Lock,
                         contentDescription = null,
                         size = 24.dp,
                     )
