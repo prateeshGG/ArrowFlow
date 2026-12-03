@@ -1,5 +1,9 @@
 package com.arrowflow.feature.home
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -99,6 +103,7 @@ public fun LevelsScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colorsBg = ArrowFlowTheme.colors.bg
     PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -143,7 +148,19 @@ public fun LevelsScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .drawWithContent {
+                            drawContent()
+                            // Fade the top edge so rows scroll away softly under the header.
+                            val fade = 28.dp.toPx()
+                            drawRect(
+                                brush = Brush.verticalGradient(listOf(colorsBg, Color.Transparent), startY = 0f, endY = fade),
+                                size = Size(size.width, fade),
+                            )
+                        },
                 verticalArrangement = Arrangement.spacedBy(0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

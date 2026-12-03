@@ -868,7 +868,8 @@ private fun DrawScope.drawGuidePointer(
         style = Stroke(width = 2.dp.toPx()),
     )
     val iconSize = cellSize * 0.9f
-    translate(left = center.x - iconSize * 0.15f, top = center.y - iconSize * 0.15f) {
+    // Hand sits just below-right of the arrowhead so it does not hide the arrow.
+    translate(left = center.x + cellSize * 0.12f, top = center.y + cellSize * 0.12f) {
         with(painter) { draw(size = Size(iconSize, iconSize)) }
     }
 }
