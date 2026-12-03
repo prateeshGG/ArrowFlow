@@ -1,5 +1,6 @@
 package com.arrowflow.feature.daily
 
+import com.arrowflow.core.designsystem.component.RoundIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,6 @@ import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.component.PendingUploadChip
 import com.arrowflow.core.designsystem.component.ScreenTitle
 import com.arrowflow.core.designsystem.component.StatChip
-import com.arrowflow.core.designsystem.component.StreakPill
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
 
@@ -118,12 +118,13 @@ public fun DailyScreen(
                         modifier = Modifier.align(Alignment.Center),
                     )
                     if (state.fromServer) {
-                        StreakPill(
-                            streakDays = state.currentStreak,
-                            contentDescription = stringResource(R.string.daily_streak_days, state.currentStreak),
-                            onClick = onOpenStreak,
-                            modifier = Modifier.align(Alignment.CenterEnd),
-                        )
+                        Box(modifier = Modifier.align(Alignment.CenterEnd)) {
+                            RoundIconButton(
+                                iconRes = ArrowFlowIconRes.Calendar,
+                                contentDescription = stringResource(R.string.daily_streak_days, state.currentStreak),
+                                onClick = onOpenStreak,
+                            )
+                        }
                     }
                 }
 
@@ -200,7 +201,7 @@ private fun DailyTodayContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         GameChip(
-                            label = "${state.dateUtc} • ${state.difficultyTag}",
+                            label = "${weekdayName(state.dateUtc)}: ${state.difficultyTag}",
                             selected = true,
                             onClick = {},
                         )
@@ -376,3 +377,12 @@ private fun formatCountdown(ms: Long): String {
     val secs = totalSec % 60L
     return "%02d:%02d:%02d".format(hrs, mins, secs)
 }
+
+/** "2026-12-03" -> "Thursday" (falls back to the raw text if it cannot be parsed). */
+private fun weekdayName(dateUtc: String): String =
+    runCatching {
+        java.time.LocalDate
+            .parse(dateUtc)
+            .dayOfWeek
+            .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+    }.getOrDefault(dateUtc)
