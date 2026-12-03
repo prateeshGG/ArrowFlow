@@ -514,7 +514,12 @@ internal fun ChallengeFriendPopup(
 ) {
     val context = LocalContext.current
     val formatted = formatTime(state.elapsedMs)
-    val shareText = stringResource(R.string.game_share_message, state.levelIndex, formatted)
+    val shareText =
+        if (state.isDaily) {
+            stringResource(R.string.game_share_daily_message, formatted)
+        } else {
+            stringResource(R.string.game_share_message, state.levelIndex, formatted)
+        }
     GamePopup(
         title = stringResource(R.string.game_challenge_friend),
         closeContentDescription = stringResource(R.string.game_close),

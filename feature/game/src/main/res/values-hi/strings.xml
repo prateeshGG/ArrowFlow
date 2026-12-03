@@ -47,6 +47,7 @@
     <string name="game_back_to_daily">दैनिक देखें</string>
     <string name="game_ad_unavailable">अभी विज्ञापन उपलब्ध नहीं है</string>
     <string name="game_not_enough_coins">पर्याप्त सिक्के नहीं हैं</string>
+    <string name="game_share_daily_message">मैंने ऐरोफ़्लो का आज का डेली चैलेंज %1$s में पूरा किया! क्या आप इसे हरा सकते हैं?</string>
     <string name="game_share_message">मैंने ऐरोफ़्लो का स्तर %1$d %2$s में पूरा किया! कोड: AF-%1$d</string>
     <string name="game_banner_result_slot">परिणाम बैनर स्थान</string>
     <string name="game_notif_title">अपनी स्ट्रीक बनाए रखें?</string>

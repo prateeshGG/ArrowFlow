@@ -47,6 +47,7 @@
     <string name="game_back_to_daily">View Daily</string>
     <string name="game_ad_unavailable">Ad unavailable right now</string>
     <string name="game_not_enough_coins">Not enough coins</string>
+    <string name="game_share_daily_message">I cleared today\'s Daily Challenge in ArrowFlow in %1$s! Can you beat it?</string>
     <string name="game_share_message">I cleared Level %1$d in ArrowFlow in %2$s! Level code: AF-%1$d</string>
     <string name="game_banner_result_slot">Result banner slot</string>
     <string name="game_notif_title">Stay on a streak?</string>
