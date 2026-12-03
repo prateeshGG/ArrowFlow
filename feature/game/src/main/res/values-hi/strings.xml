@@ -29,7 +29,7 @@
     <string name="game_out_of_hearts">दिल समाप्त</string>
     <string name="game_so_close">बहुत करीब! %1$d तीर शेष।</string>
     <string name="game_watch_ad_heart">विज्ञापन देखें: +1 दिल</string>
-    <string name="game_use_coins_heart">%1$d सिक्के उपयोग करें: +1 दिल</string>
+    <string name="game_use_coins_heart">%1$d सिक्के उपयोग करें: +3 दिल</string>
     <string name="game_try_again">पुनः प्रयास करें</string>
     <string name="game_tip_hint">सुझाव: अटकने पर संकेत का उपयोग करें</string>
     <string name="game_need_hint_title">संकेत चाहिए?</string>

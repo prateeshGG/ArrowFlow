@@ -9,15 +9,15 @@
     <string name="game_fit_board">Fit</string>
     <string name="game_blocked_toast">Blocked!</string>
     <string name="game_board_desc">Puzzle board with %1$d arrows left</string>
-    <string name="game_paused_title">PAUSED</string>
+    <string name="game_paused_title">Paused</string>
     <string name="game_resume">Resume</string>
     <string name="game_restart">Restart Level</string>
     <string name="game_home">Home</string>
     <string name="game_sound">Sound</string>
     <string name="game_haptics">Haptics</string>
     <string name="game_paused_footer">Level %1$d • %2$d hearts left</string>
-    <string name="game_complete_title">LEVEL COMPLETE!</string>
-    <string name="game_daily_complete_title">DAILY COMPLETE!</string>
+    <string name="game_complete_title">Level Complete!</string>
+    <string name="game_daily_complete_title">Daily Complete!</string>
     <string name="game_coins_earned">+%1$d coins</string>
     <string name="game_perfect_clear">Perfect: no mistakes</string>
     <string name="game_mistakes_count">Mistakes: %1$d</string>
@@ -29,7 +29,7 @@
     <string name="game_out_of_hearts">Out of Hearts</string>
     <string name="game_so_close">So close! %1$d arrows left.</string>
     <string name="game_watch_ad_heart">Watch ad: +1 Heart</string>
-    <string name="game_use_coins_heart">Use %1$d coins: +1 Heart</string>
+    <string name="game_use_coins_heart">Use %1$d coins: +3 Hearts</string>
     <string name="game_try_again">Try again</string>
     <string name="game_tip_hint">Tip: use Hint when stuck</string>
     <string name="game_need_hint_title">Need a hint?</string>
