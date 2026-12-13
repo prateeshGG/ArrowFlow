@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -214,30 +217,15 @@ private fun LeaderboardFilterRow(
     onSelectScope: (LeaderboardScope) -> Unit,
     onOpenFriends: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+        PeriodSegments(
+            selected = boardType,
+            onSelect = onSelectBoardType,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GameChip(
-                label = stringResource(R.string.lb_tab_daily),
-                selected = boardType == LeaderboardBoardType.DAILY,
-                onClick = { onSelectBoardType(LeaderboardBoardType.DAILY) },
-            )
-            GameChip(
-                label = stringResource(R.string.lb_tab_alltime),
-                selected = boardType == LeaderboardBoardType.ALL_TIME,
-                onClick = { onSelectBoardType(LeaderboardBoardType.ALL_TIME) },
-            )
-            GameTextButton(
-                text = stringResource(R.string.lb_invite_friends),
-                onClick = onOpenFriends,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
             GameChip(
                 label = stringResource(R.string.lb_scope_global),
@@ -254,6 +242,61 @@ private fun LeaderboardFilterRow(
                 selected = scope == LeaderboardScope.FRIENDS,
                 onClick = { onSelectScope(LeaderboardScope.FRIENDS) },
             )
+            GameChip(
+                label = stringResource(R.string.lb_invite_friends),
+                selected = false,
+                onClick = onOpenFriends,
+            )
+        }
+    }
+}
+
+/** Wide segmented control for the board period; the selected segment is a coral pill (see leaderboard reference). */
+@Composable
+private fun PeriodSegments(
+    selected: LeaderboardBoardType,
+    onSelect: (LeaderboardBoardType) -> Unit,
+) {
+    val colors = ArrowFlowTheme.colors
+    val shape = RoundedCornerShape(GameTokens.Radius.pill)
+    val options =
+        listOf(
+            LeaderboardBoardType.DAILY to stringResource(R.string.lb_tab_daily),
+            LeaderboardBoardType.ALL_TIME to stringResource(R.string.lb_tab_alltime),
+        )
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(colors.surface, shape)
+                .border(BorderStroke(2.dp, colors.boardBorder), shape)
+                .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEach { (type, label) ->
+            val isSelected = type == selected
+            val segmentBg by androidx.compose.animation.animateColorAsState(
+                targetValue = if (isSelected) colors.dangerCoral else Color.Transparent,
+                animationSpec = androidx.compose.animation.core.tween(200),
+                label = "segmentBg",
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(40.dp)
+                        .clip(shape)
+                        .background(segmentBg, shape)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(type) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (isSelected) colors.onPrimaryButton else colors.navInk,
+                )
+            }
         }
     }
 }
@@ -264,37 +307,89 @@ private fun LeaderboardListContent(
     myEntry: LeaderboardEntryDto?,
     onReportUser: (String) -> Unit,
 ) {
+    val colors = ArrowFlowTheme.colors
     val top3 = entries.take(3)
     val rest = entries.drop(3)
+    val panelShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     Column(modifier = Modifier.fillMaxSize()) {
         if (top3.isNotEmpty()) {
             PodiumRow(top3 = top3)
-            Spacer(modifier = Modifier.height(10.dp))
         }
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(panelShape)
+                    .background(colors.boardBorder.copy(alpha = 0.45f), panelShape),
         ) {
-            items(rest, key = { "${it.rank}_${it.userId}" }) { entry ->
-                LeaderboardEntryRow(entry = entry, onReportUser = onReportUser)
+            LazyColumn(
+                modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(rest, key = { "${it.rank}_${it.userId}" }) { entry ->
+                    LeaderboardEntryRow(entry = entry, onReportUser = onReportUser)
+                }
+            }
+            if (myEntry != null) {
+                MyRankRow(
+                    entry = myEntry,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                )
             }
         }
-        if (myEntry != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            GameRow(
-                title = stringResource(R.string.lb_you_row, myEntry.rank),
-                subtitle = myEntry.country,
-                highlighted = true,
-                trailing = {
-                    Text(
-                        text = myEntry.score.toString(),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ArrowFlowTheme.colors.navInk,
-                    )
-                },
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
+    }
+}
+
+/** Pinned teal "You" pill that stays visible while the list scrolls. */
+@Composable
+private fun MyRankRow(
+    entry: LeaderboardEntryDto,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ArrowFlowTheme.colors
+    val shape = RoundedCornerShape(GameTokens.Radius.pill)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(54.dp)
+                .clip(shape)
+                .background(colors.primaryButtonFill, shape)
+                .border(BorderStroke(2.dp, colors.primaryButtonLip), shape)
+                .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AvatarDot(size = 34.dp)
+        Text(
+            text = stringResource(R.string.lb_you_row, entry.rank),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.onPrimaryButton,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = entry.score.toString(),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.onPrimaryButton,
+        )
+    }
+}
+
+@Composable
+private fun AvatarDot(size: Dp) {
+    val colors = ArrowFlowTheme.colors
+    Box(
+        modifier =
+            Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(colors.surfaceRaised, CircleShape)
+                .border(BorderStroke(1.5.dp, colors.boardBorder), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        ArrowFlowIcon(resId = ArrowFlowIconRes.Avatar, contentDescription = null, size = size * 0.78f)
     }
 }
 
@@ -355,19 +450,44 @@ private fun PodiumSlot(
             )
         }
         Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(height)
-                    .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
-                    .background(tint.copy(alpha = 0.25f))
-                    .border(
-                        BorderStroke(1.5.dp, colors.boardBorder),
-                        RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
-                    ).padding(8.dp),
+            modifier = Modifier.fillMaxWidth().height(height),
             contentAlignment = Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // Cylinder pedestal: body, then a lighter elliptical top for the reference's drum look.
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val topH = 22.dp.toPx()
+                val stroke = 1.5.dp.toPx()
+                val outline = colors.boardBorder
+                val bodyTop = topH / 2f
+                drawRoundRect(
+                    color = tint.copy(alpha = 0.32f),
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, bodyTop),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - bodyTop),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
+                )
+                drawRoundRect(
+                    color = outline,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, bodyTop),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - bodyTop),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
+                )
+                drawOval(
+                    color = tint.copy(alpha = 0.55f),
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, 0f),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, topH),
+                )
+                drawOval(
+                    color = outline,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, 0f),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, topH),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke),
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(top = 20.dp),
+            ) {
                 Text(
                     text = entry.displayName,
                     style = MaterialTheme.typography.titleSmall,
@@ -390,45 +510,50 @@ private fun LeaderboardEntryRow(
     onReportUser: (String) -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
-    GameRow(
-        title = entry.displayName,
-        subtitle = entry.country,
-        highlighted = entry.isMe,
-        leading = {
-            Box(
-                modifier =
-                    Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.surfaceRaised),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "#${entry.rank}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.navInk,
+    val shape = RoundedCornerShape(GameTokens.Radius.pill)
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(shape)
+                .background(if (entry.isMe) colors.primaryButtonFill.copy(alpha = 0.18f) else colors.surface, shape)
+                .padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = "#${entry.rank}",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.navInk,
+            modifier = Modifier.width(40.dp),
+        )
+        AvatarDot(size = 32.dp)
+        Text(
+            text = "${entry.displayName} ${entry.country}",
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.navInk,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = entry.score.toString(),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = colors.navInk,
+        )
+        if (!entry.isMe) {
+            IconButton(onClick = { onReportUser(entry.userId) }, modifier = Modifier.size(36.dp)) {
+                ArrowFlowIcon(
+                    resId = ArrowFlowIconRes.Flag,
+                    contentDescription = stringResource(R.string.lb_report),
+                    size = 18.dp,
                 )
             }
-        },
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = entry.score.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.navInk,
-                )
-                if (!entry.isMe) {
-                    IconButton(onClick = { onReportUser(entry.userId) }) {
-                        ArrowFlowIcon(
-                            resId = ArrowFlowIconRes.Flag,
-                            contentDescription = stringResource(R.string.lb_report),
-                            size = 20.dp,
-                        )
-                    }
-                }
-            }
-        },
-    )
+        } else {
+            Spacer(modifier = Modifier.width(36.dp))
+        }
+    }
 }
 
 @Composable

@@ -44,6 +44,8 @@ import com.arrowflow.core.designsystem.component.StatChip
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
 
+private const val OFFLINE_PLAY_WIDTH_FRACTION = 0.66f
+
 @Composable
 public fun DailyRoute(
     onPlayDaily: (dateUtc: String, isRanked: Boolean) -> Unit,
@@ -251,7 +253,8 @@ private fun DailyTodayContent(
                             text = stringResource(R.string.daily_play_offline),
                             onClick = onStartRankedAttempt,
                             leadingIconRes = ArrowFlowIconRes.Play,
-                            modifier = Modifier.weight(1f),
+                            // Reference keeps the offline button compact and centred, bolt sitting beside it.
+                            modifier = Modifier.fillMaxWidth(OFFLINE_PLAY_WIDTH_FRACTION),
                         )
                         ArrowFlowIcon(
                             resId = ArrowFlowIconRes.OfflineBolt,
