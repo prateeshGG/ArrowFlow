@@ -104,6 +104,12 @@ public fun LevelsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colorsBg = ArrowFlowTheme.colors.bg
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val currentIndex = state.levelNodes.indexOfFirst { it.isCurrent }
+    androidx.compose.runtime.LaunchedEffect(currentIndex) {
+        // Land with the current level in the middle of the trail, like the reference.
+        if (currentIndex >= 0) listState.scrollToItem((currentIndex - 2).coerceAtLeast(0))
+    }
     PaperBackground(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -148,6 +154,7 @@ public fun LevelsScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(
+                state = listState,
                 modifier =
                     Modifier
                         .weight(1f)
@@ -176,7 +183,8 @@ public fun LevelsScreen(
                         centerFrac = curFrac,
                         prevFrac = prevFrac,
                         nextFrac = nextFrac,
-                        nextUnlocked = nextNode?.unlocked == true,
+                        prevNode = prevNode,
+                        nextNode = nextNode,
                         onPlayLevel = { if (node.unlocked) onPlayLevel(node.levelIndex) },
                     )
                 }
@@ -208,12 +216,16 @@ private fun LevelPathRow(
     centerFrac: Float,
     prevFrac: Float?,
     nextFrac: Float?,
-    nextUnlocked: Boolean,
+    prevNode: LevelNodeUi?,
+    nextNode: LevelNodeUi?,
     onPlayLevel: () -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
-    val roadBorderColor = colors.boardBorder
-    val roadFillColor = if (node.unlocked && nextUnlocked) colors.primaryButtonFill.copy(alpha = 0.55f) else colors.surfaceRaised
+    val prevState = prevNode?.let { trailState(node, it) }
+    val nextState = nextNode?.let { trailState(node, it) }
+    val prevPalette = prevState?.let { trailPalette(it, colors) }
+    val nextPalette = nextState?.let { trailPalette(it, colors) }
+    val headTowardNext = nextNode != null && nextNode.levelIndex > node.levelIndex
 
     Box(
         modifier = Modifier.fillMaxWidth().height(126.dp),
@@ -221,27 +233,70 @@ private fun LevelPathRow(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cx = size.width * centerFrac
             val cy = size.height * 0.52f
-            val roadPath = Path()
-            if (prevFrac != null) {
+            val outlineW = 34.dp.toPx()
+            val fillW = 25.dp.toPx()
+            val shineW = 7.dp.toPx()
+
+            fun drawTube(
+                path: Path,
+                palette: TrailPalette,
+            ) {
+                drawPath(path, palette.outline, style = Stroke(width = outlineW, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, palette.fill, style = Stroke(width = fillW, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(
+                    path,
+                    palette.shine,
+                    style = Stroke(width = shineW, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+            }
+
+            if (prevFrac != null && prevPalette != null) {
                 val px = size.width * ((prevFrac + centerFrac) / 2f)
+                val roadPath = Path()
                 roadPath.moveTo(px, 0f)
                 roadPath.quadraticTo(cx, cy * 0.35f, cx, cy)
+                drawTube(roadPath, prevPalette)
             }
-            if (nextFrac != null) {
+            if (nextFrac != null && nextPalette != null) {
                 val nx = size.width * ((centerFrac + nextFrac) / 2f)
+                val c1y = size.height - (size.height - cy) * 0.35f
+                val roadPath = Path()
                 roadPath.moveTo(cx, cy)
-                roadPath.quadraticTo(cx, size.height - (size.height - cy) * 0.35f, nx, size.height)
+                roadPath.quadraticTo(cx, c1y, nx, size.height)
+                drawTube(roadPath, nextPalette)
+
+                // Arrow head riding the trail, pointing toward the higher level (progress direction).
+                if (nextState != TrailState.LOCKED) {
+                    val t = 0.62f
+                    val omt = 1f - t
+                    val bx = omt * omt * cx + 2f * omt * t * cx + t * t * nx
+                    val by = omt * omt * cy + 2f * omt * t * c1y + t * t * size.height
+                    var tx = 2f * omt * (cx - cx) + 2f * t * (nx - cx)
+                    var ty = 2f * omt * (c1y - cy) + 2f * t * (size.height - c1y)
+                    if (!headTowardNext) {
+                        tx = -tx
+                        ty = -ty
+                    }
+                    val len = kotlin.math.sqrt(tx * tx + ty * ty).coerceAtLeast(0.001f)
+                    val ux = tx / len
+                    val uy = ty / len
+                    val head = 20.dp.toPx()
+                    val wing = 17.dp.toPx()
+                    val tipX = bx + ux * head
+                    val tipY = by + uy * head
+                    val baseX = bx - ux * head * 0.4f
+                    val baseY = by - uy * head * 0.4f
+                    val head1 = Path().apply {
+                        moveTo(tipX, tipY)
+                        lineTo(baseX - uy * wing, baseY + ux * wing)
+                        lineTo(baseX + uy * wing, baseY - ux * wing)
+                        close()
+                    }
+                    val pal = nextPalette
+                    drawPath(head1, pal.outline, style = Stroke(width = 5.dp.toPx(), join = StrokeJoin.Round))
+                    drawPath(head1, pal.fill)
+                }
             }
-            drawPath(
-                path = roadPath,
-                color = roadBorderColor,
-                style = Stroke(width = 16.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-            drawPath(
-                path = roadPath,
-                color = roadFillColor,
-                style = Stroke(width = 11.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
         }
 
         val alignment =
@@ -272,6 +327,39 @@ private fun LevelPathRow(
     }
 }
 
+private enum class TrailState { DONE, CURRENT, LOCKED }
+
+private class TrailPalette(
+    val fill: Color,
+    val outline: Color,
+    val shine: Color,
+)
+
+/** Trail colour for the segment joining two nodes: coral when cleared, teal toward the current level, grey when locked. */
+private fun trailState(
+    a: LevelNodeUi,
+    b: LevelNodeUi,
+): TrailState {
+    val lo = if (a.levelIndex < b.levelIndex) a else b
+    val hi = if (lo === a) b else a
+    return when {
+        hi.isCurrent -> TrailState.DONE
+        lo.isCurrent -> TrailState.CURRENT
+        lo.unlocked && hi.unlocked -> TrailState.DONE
+        else -> TrailState.LOCKED
+    }
+}
+
+private fun trailPalette(
+    state: TrailState,
+    colors: com.arrowflow.core.designsystem.theme.ArrowFlowColors,
+): TrailPalette =
+    when (state) {
+        TrailState.DONE -> TrailPalette(colors.dangerCoral, colors.dangerCoralLip, Color.White.copy(alpha = 0.22f))
+        TrailState.CURRENT -> TrailPalette(colors.primaryButtonFill, colors.primaryButtonLip, Color.White.copy(alpha = 0.22f))
+        TrailState.LOCKED -> TrailPalette(colors.surfaceRaised, colors.boardBorder, Color.White.copy(alpha = 0.55f))
+    }
+
 @Composable
 private fun LevelNodeBubble(
     node: LevelNodeUi,
@@ -283,20 +371,15 @@ private fun LevelNodeBubble(
             node.isCurrent -> colors.primaryButtonFill
             node.isBoss && node.unlocked -> colors.ctaReward
             node.unlocked -> colors.dangerCoral
-            else -> colors.surfaceRaised
+            else -> androidx.compose.ui.graphics.lerp(colors.surfaceRaised, colors.textMuted, 0.55f)
         }
     val borderColor =
         when {
             node.isCurrent -> colors.primaryButtonLip
             node.unlocked -> colors.dangerCoralLip
-            else -> colors.boardBorder
+            else -> androidx.compose.ui.graphics.lerp(colors.boardBorder, colors.textMuted, 0.6f)
         }
-    val fg =
-        when {
-            node.isCurrent -> colors.onPrimaryButton
-            node.unlocked -> colors.onPrimaryButton
-            else -> colors.textMuted
-        }
+    val fg = colors.onPrimaryButton
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (node.isBoss) {
             ArrowFlowIcon(
@@ -313,8 +396,15 @@ private fun LevelNodeBubble(
         Box(
             modifier =
                 Modifier
-                    .size(if (node.isCurrent) 76.dp else 64.dp)
+                    .size(if (node.isCurrent) 76.dp else 58.dp)
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                    .then(
+                        if (node.isCurrent) {
+                            Modifier.background(colors.primaryButtonFill.copy(alpha = 0.18f), CircleShape).padding(0.dp)
+                        } else {
+                            Modifier
+                        },
+                    )
                     .clip(CircleShape)
                     .background(bg, CircleShape)
                     .border(BorderStroke(3.dp, borderColor), CircleShape)

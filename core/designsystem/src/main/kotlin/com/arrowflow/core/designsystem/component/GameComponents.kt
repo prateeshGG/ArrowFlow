@@ -680,7 +680,8 @@ public fun ArrowFlowWordmark(
         Text(
             text = title,
             style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-            color = colors.navInk,
+            // Reference wordmark is a deep blue; blend the info blue toward the ink so it adapts per theme.
+            color = androidx.compose.ui.graphics.lerp(colors.ctaInfo, colors.textPrimary, 0.45f),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Canvas(modifier = Modifier.size(28.dp)) {
