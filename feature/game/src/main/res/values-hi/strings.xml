@@ -14,6 +14,7 @@
     <string name="game_restart">स्तर पुनः शुरू करें</string>
     <string name="game_home">होम</string>
     <string name="game_sound">ध्वनि</string>
+    <string name="game_music">संगीत</string>
     <string name="game_haptics">हैप्टिक्स</string>
     <string name="game_paused_footer">स्तर %1$d • %2$d दिल शेष</string>
     <string name="game_complete_title">स्तर पूर्ण!</string>

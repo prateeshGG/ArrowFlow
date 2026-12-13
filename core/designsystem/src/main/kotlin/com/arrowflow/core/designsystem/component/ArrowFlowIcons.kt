@@ -71,6 +71,8 @@ public object ArrowFlowIconRes {
     @DrawableRes public val Bell: Int = R.drawable.ic_bell
     @DrawableRes public val Sound: Int = R.drawable.ic_sound
     @DrawableRes public val Haptics: Int = R.drawable.ic_haptics
+    @DrawableRes public val Music: Int = R.drawable.ic_music
+    @DrawableRes public val MusicOff: Int = R.drawable.ic_music_off
     @DrawableRes public val NoAds: Int = R.drawable.ic_no_ads
     @DrawableRes public val TouchHand: Int = R.drawable.ic_touch_hand
 }

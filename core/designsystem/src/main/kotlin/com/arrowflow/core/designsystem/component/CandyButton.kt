@@ -65,6 +65,7 @@ private const val DARKEN_LIP_FRACTION = 0.22f
 private const val PRESSED_DARKEN_FRACTION = 0.08f
 private const val TOP_HIGHLIGHT_ALPHA = 0.22f
 private const val DISABLED_ALPHA = 0.65f
+private const val INFO_SOFTEN_FRACTION = 0.4f
 
 /**
  * Semantic variants for [CandyButton].
@@ -127,15 +128,19 @@ private fun resolveCandyColors(
                 border = colors.dangerCoralLip,
                 minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
-        CandyButtonVariant.INFO ->
+        CandyButtonVariant.INFO -> {
+            // Soft periwinkle face (the Home button in the paused reference), not the full-strength info blue.
+            val face = lerp(colors.ctaInfo, Color.White, INFO_SOFTEN_FRACTION)
+            val lip = lerp(face, Color.Black, DARKEN_LIP_FRACTION)
             CandyButtonColors(
-                face = colors.ctaInfo,
-                lip = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
+                face = face,
+                lip = lip,
                 text = colors.onPrimaryButton,
-                textOutline = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
-                border = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
+                textOutline = lip,
+                border = lip,
                 minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
+        }
     }
 
 @Composable

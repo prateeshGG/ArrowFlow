@@ -14,6 +14,7 @@
     <string name="game_restart">Restart Level</string>
     <string name="game_home">Home</string>
     <string name="game_sound">Sound</string>
+    <string name="game_music">Music</string>
     <string name="game_haptics">Haptics</string>
     <string name="game_paused_footer">Level %1$d • %2$d hearts left</string>
     <string name="game_complete_title">Level Complete!</string>

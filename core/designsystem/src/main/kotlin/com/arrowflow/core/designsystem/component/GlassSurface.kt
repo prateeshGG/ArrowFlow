@@ -263,6 +263,7 @@ public fun ArrowFlowDialog(
     closeContentDescription: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    showCloseButton: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
@@ -325,6 +326,7 @@ public fun ArrowFlowDialog(
                     title = title,
                     closeContentDescription = closeContentDescription,
                     onDismiss = onDismiss,
+                    showCloseButton = showCloseButton,
                     content = content,
                 )
             }
@@ -411,6 +413,7 @@ public fun ArrowFlowSheet(
                         title = title,
                         closeContentDescription = closeContentDescription,
                         onDismiss = onDismiss,
+                        showCloseButton = true,
                     )
                     content()
                 }
@@ -424,6 +427,7 @@ private fun PopupHeaderContent(
     title: String,
     closeContentDescription: String,
     onDismiss: () -> Unit,
+    showCloseButton: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -437,6 +441,7 @@ private fun PopupHeaderContent(
             title = title,
             closeContentDescription = closeContentDescription,
             onDismiss = onDismiss,
+            showCloseButton = showCloseButton,
         )
         content()
     }
@@ -447,18 +452,26 @@ private fun PopupHeaderRow(
     title: String,
     closeContentDescription: String,
     onDismiss: () -> Unit,
+    showCloseButton: Boolean,
 ) {
     val colors = ArrowFlowTheme.colors
-    Box(modifier = Modifier.fillMaxWidth()) {
+    // Popups without a close button use the large, softer-brown title from the pause/complete references.
+    val hero = !showCloseButton
+    Box(modifier = Modifier.fillMaxWidth().padding(bottom = if (hero) 4.dp else 0.dp)) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(fontFamily = DisplayFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-            color = colors.navInk,
+            style =
+                MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = DisplayFontFamily,
+                    fontWeight = if (hero) FontWeight.SemiBold else FontWeight.Bold,
+                    fontSize = if (hero) 32.sp else 20.sp,
+                ),
+            color = if (hero) colors.textMuted else colors.navInk,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = if (showCloseButton) 56.dp else 0.dp),
             maxLines = 2,
         )
-        Box(
+        if (showCloseButton) Box(
             modifier =
                 Modifier
                     .align(Alignment.CenterEnd)

@@ -95,6 +95,7 @@ public data class GameUiState(
     public val toastMessage: String? = null,
     public val soundEnabled: Boolean = true,
     public val hapticsEnabled: Boolean = true,
+    public val musicEnabled: Boolean = true,
     public val colorblindMode: ColorblindMode = ColorblindMode.DEFAULT,
     public val batterySaverMode: Boolean = false,
 )
@@ -167,6 +168,7 @@ public class GameViewModel
                         mutableState.value.copy(
                             soundEnabled = settings.soundEnabled,
                             hapticsEnabled = settings.hapticsEnabled,
+                            musicEnabled = settings.musicEnabled,
                             colorblindMode = cb,
                             batterySaverMode = settings.batterySaverMode,
                         )
@@ -534,6 +536,10 @@ public class GameViewModel
 
         public fun toggleHaptics(enabled: Boolean) {
             viewModelScope.launch { userSettingsRepository.setHapticsEnabled(enabled) }
+        }
+
+        public fun toggleMusic(enabled: Boolean) {
+            viewModelScope.launch { userSettingsRepository.setMusicEnabled(enabled) }
         }
 
         public fun onRestartLevel() {

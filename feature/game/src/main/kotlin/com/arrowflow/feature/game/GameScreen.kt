@@ -126,6 +126,7 @@ public fun GameRoute(
         onUndoClick = viewModel::onUseUndo,
         onToggleSound = viewModel::toggleSound,
         onToggleHaptics = viewModel::toggleHaptics,
+        onToggleMusic = viewModel::toggleMusic,
         onNextLevel = viewModel::onNextLevel,
         onWatchDoubleCoins = viewModel::onWatchRewardedDoubleCoins,
         onChallengeFriend = viewModel::openChallengeFriend,
@@ -172,6 +173,7 @@ public fun GameScreen(
     onUndoClick: () -> Unit,
     onToggleSound: (Boolean) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
+    onToggleMusic: (Boolean) -> Unit = {},
     onNextLevel: () -> Unit,
     onWatchDoubleCoins: () -> Unit,
     onChallengeFriend: () -> Unit,
@@ -253,6 +255,7 @@ public fun GameScreen(
         onHomeClick = onHomeClick,
         onToggleSound = onToggleSound,
         onToggleHaptics = onToggleHaptics,
+        onToggleMusic = onToggleMusic,
         onNextLevel = onNextLevel,
         onWatchDoubleCoins = onWatchDoubleCoins,
         onChallengeFriend = onChallengeFriend,
@@ -344,6 +347,7 @@ private fun RenderGamePopup(
     onHomeClick: () -> Unit,
     onToggleSound: (Boolean) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
+    onToggleMusic: (Boolean) -> Unit = {},
     onNextLevel: () -> Unit,
     onWatchDoubleCoins: () -> Unit,
     onChallengeFriend: () -> Unit,
@@ -367,6 +371,7 @@ private fun RenderGamePopup(
                 onHome = onHomeClick,
                 onToggleSound = onToggleSound,
                 onToggleHaptics = onToggleHaptics,
+                onToggleMusic = onToggleMusic,
             )
         GamePopupState.WIN ->
             WinPopup(

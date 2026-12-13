@@ -28,6 +28,7 @@ public enum class ColorblindMode {
 public data class UserSettings(
     public val soundEnabled: Boolean = true,
     public val hapticsEnabled: Boolean = true,
+    public val musicEnabled: Boolean = true,
     public val themeId: String = DEFAULT_THEME_ID,
     public val language: String = "",
     public val colorblindMode: ColorblindMode = ColorblindMode.DEFAULT,
@@ -78,6 +79,7 @@ public class UserSettingsRepository internal constructor(
             UserSettings(
                 soundEnabled = prefs[KEY_SOUND_ENABLED] ?: true,
                 hapticsEnabled = prefs[KEY_HAPTICS_ENABLED] ?: true,
+                musicEnabled = prefs[KEY_MUSIC_ENABLED] ?: true,
                 themeId = prefs[KEY_THEME_ID] ?: UserSettings.DEFAULT_THEME_ID,
                 language = prefs[KEY_LANGUAGE] ?: "",
                 colorblindMode = colorblindMode,
@@ -101,6 +103,8 @@ public class UserSettingsRepository internal constructor(
     public suspend fun setSoundEnabled(enabled: Boolean): Unit = editPreference { it[KEY_SOUND_ENABLED] = enabled }
 
     public suspend fun setHapticsEnabled(enabled: Boolean): Unit = editPreference { it[KEY_HAPTICS_ENABLED] = enabled }
+
+    public suspend fun setMusicEnabled(enabled: Boolean): Unit = editPreference { it[KEY_MUSIC_ENABLED] = enabled }
 
     public suspend fun setThemeId(themeId: String): Unit =
         editPreference { it[KEY_THEME_ID] = themeId.trim().ifEmpty { UserSettings.DEFAULT_THEME_ID } }
@@ -175,6 +179,7 @@ public class UserSettingsRepository internal constructor(
 
         private val KEY_SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
         private val KEY_HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+        private val KEY_MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
         private val KEY_THEME_ID = stringPreferencesKey("theme_id")
         private val KEY_LANGUAGE = stringPreferencesKey("language")
         private val KEY_COLORBLIND_MODE = stringPreferencesKey("colorblind_mode")

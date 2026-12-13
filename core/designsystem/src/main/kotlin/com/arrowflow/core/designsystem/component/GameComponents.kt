@@ -384,6 +384,7 @@ public fun GamePopup(
     closeContentDescription: String,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    showCloseButton: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ArrowFlowDialog(
@@ -391,6 +392,7 @@ public fun GamePopup(
         closeContentDescription = closeContentDescription,
         onDismiss = onDismiss,
         modifier = modifier,
+        showCloseButton = showCloseButton,
         content = content,
     )
 }

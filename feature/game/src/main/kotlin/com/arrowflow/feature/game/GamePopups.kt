@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,12 +75,14 @@ internal fun PausePopup(
     onHome: () -> Unit,
     onToggleSound: (Boolean) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
+    onToggleMusic: (Boolean) -> Unit = {},
 ) {
     val colors = ArrowFlowTheme.colors
     GamePopup(
-        title = stringResource(R.string.game_paused_title),
+        title = stringResource(R.string.game_paused_title).uppercase(),
         closeContentDescription = stringResource(R.string.game_close),
         onDismiss = onResume,
+        showCloseButton = false,
     ) {
         GameButton(
             text = stringResource(R.string.game_resume),
@@ -112,21 +115,36 @@ internal fun PausePopup(
                 onClick = { onToggleSound(!state.soundEnabled) },
             )
             PauseCircularToggle(
+                label = stringResource(R.string.game_music),
+                iconRes = if (state.musicEnabled) ArrowFlowIconRes.Music else ArrowFlowIconRes.MusicOff,
+                enabled = state.musicEnabled,
+                onClick = { onToggleMusic(!state.musicEnabled) },
+            )
+            PauseCircularToggle(
                 label = stringResource(R.string.game_haptics),
                 iconRes = ArrowFlowIconRes.Haptics,
                 enabled = state.hapticsEnabled,
                 onClick = { onToggleHaptics(!state.hapticsEnabled) },
             )
         }
-        Text(
-            text = stringResource(R.string.game_paused_footer, state.levelIndex, state.lives),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.textMuted,
+        Row(
             modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.game_paused_footer, state.levelIndex, state.lives),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
+            )
+            repeat(state.lives.coerceIn(0, MAX_FOOTER_HEARTS)) {
+                ArrowFlowIcon(resId = ArrowFlowIconRes.HeartFull, contentDescription = null, size = 14.dp)
+            }
+        }
     }
 }
 
+private const val MAX_FOOTER_HEARTS = 5
 
 @Composable
 private fun PauseCircularToggle(
@@ -136,39 +154,39 @@ private fun PauseCircularToggle(
     onClick: () -> Unit,
 ) {
     val colors = ArrowFlowTheme.colors
+    val onText = stringResource(R.string.game_toggle_on)
+    val offText = stringResource(R.string.game_toggle_off)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
             modifier =
                 Modifier
-                    .size(56.dp)
+                    .size(60.dp)
                     .clip(CircleShape)
                     .background(if (enabled) colors.primaryButtonFill else colors.surfaceRaised, CircleShape)
                     .border(
-                        BorderStroke(2.dp, if (enabled) colors.primaryButtonLip else colors.boardBorder),
+                        BorderStroke(2.5.dp, if (enabled) colors.primaryButtonLip else colors.boardBorder),
                         CircleShape,
                     ).clickable(role = Role.Switch, onClick = onClick)
-                    .semantics { contentDescription = label },
+                    // State is read out by screen readers instead of the old on/off caption.
+                    .semantics {
+                        contentDescription = label
+                        stateDescription = if (enabled) onText else offText
+                    },
             contentAlignment = Alignment.Center,
         ) {
             ArrowFlowIcon(
                 resId = iconRes,
                 contentDescription = null,
-                size = 28.dp,
-                modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
+                size = 30.dp,
             )
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (enabled) colors.navInk else colors.textMuted,
-        )
-        Text(
-            text = stringResource(if (enabled) R.string.game_toggle_on else R.string.game_toggle_off),
-            style = MaterialTheme.typography.labelSmall,
-            color = if (enabled) colors.primaryButtonFill else colors.textMuted,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+            color = colors.textMuted,
         )
     }
 }
