@@ -193,7 +193,7 @@ public fun ProfileScreen(
                     modifier = Modifier.align(Alignment.Start),
                 )
 
-                // 2 x 3 grid of solid stat tiles (matches profile reference).
+                // 3 columns x 2 rows of solid stat tiles (matches profile reference).
                 // Perfect clears, best daily rank and time played are not tracked yet: shown as a dash.
                 val statTiles =
                     listOf(
@@ -208,7 +208,7 @@ public fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    statTiles.chunked(2).forEach { rowTiles ->
+                    statTiles.chunked(3).forEach { rowTiles ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -305,7 +305,7 @@ private fun ProfileStatTile(
             modifier
                 .clip(shape)
                 .background(tintBg, shape)
-                .border(BorderStroke(2.dp, colors.boardBorder), shape)
+                .border(BorderStroke(2.dp, androidx.compose.ui.graphics.lerp(tintBg, Color.Black, 0.35f)), shape)
                 .padding(vertical = 12.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
