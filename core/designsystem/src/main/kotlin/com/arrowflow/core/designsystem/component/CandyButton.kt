@@ -74,6 +74,7 @@ public enum class CandyButtonVariant {
     REWARD,
     SECONDARY,
     DANGER,
+    INFO,
 }
 
 private data class CandyButtonColors(
@@ -124,6 +125,15 @@ private fun resolveCandyColors(
                 text = colors.onPrimaryButton,
                 textOutline = colors.dangerCoralLip,
                 border = colors.dangerCoralLip,
+                minHeight = GameTokens.Sizes.primaryButtonHeight,
+            )
+        CandyButtonVariant.INFO ->
+            CandyButtonColors(
+                face = colors.ctaInfo,
+                lip = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
+                text = colors.onPrimaryButton,
+                textOutline = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
+                border = lerp(colors.ctaInfo, Color.Black, DARKEN_LIP_FRACTION),
                 minHeight = GameTokens.Sizes.primaryButtonHeight,
             )
     }

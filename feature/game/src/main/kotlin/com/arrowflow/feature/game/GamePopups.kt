@@ -94,9 +94,10 @@ internal fun PausePopup(
             leadingIconRes = ArrowFlowIconRes.Retry,
             modifier = Modifier.fillMaxWidth(),
         )
-        GameSecondaryButton(
+        CandyButton(
             text = stringResource(R.string.game_home),
             onClick = onHome,
+            variant = CandyButtonVariant.INFO,
             leadingIconRes = ArrowFlowIconRes.NavHome,
             modifier = Modifier.fillMaxWidth(),
         )
