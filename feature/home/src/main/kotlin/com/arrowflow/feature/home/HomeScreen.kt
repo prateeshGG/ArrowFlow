@@ -3,10 +3,13 @@ package com.arrowflow.feature.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,14 +41,11 @@ import com.arrowflow.core.designsystem.component.ArrowFlowWordmark
 import com.arrowflow.core.designsystem.component.CoinPill
 import com.arrowflow.core.designsystem.component.GameButton
 import com.arrowflow.core.designsystem.component.GameCard
-import com.arrowflow.core.designsystem.component.GameChip
-import com.arrowflow.core.designsystem.component.LevelPill
 import com.arrowflow.core.designsystem.component.PaperBackground
 import com.arrowflow.core.designsystem.component.RoundIconButton
 import com.arrowflow.core.designsystem.component.StreakPill
 import com.arrowflow.core.designsystem.theme.ArrowFlowTheme
 import com.arrowflow.core.designsystem.theme.GameTokens
-import com.arrowflow.core.levelgen.DifficultyBand
 import com.arrowflow.core.levelgen.SawtoothCurve
 
 @Composable
@@ -236,19 +240,25 @@ private fun HomeDashboardContent(
         ArrowBoard(
             board = state.heroBoard,
             onArrowTap = { onPlayLevel(state.currentLevel) },
-            modifier = Modifier.size(204.dp),
+            modifier = Modifier.size(228.dp),
         )
 
+        // Reference: one big PLAY pill (no icon), a muted "Level N" line under it, then two shortcut cards.
         GameButton(
             text = stringResource(R.string.home_play),
             onClick = { onPlayLevel(state.currentLevel) },
-            leadingIconRes = ArrowFlowIconRes.Play,
             modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth(),
         )
 
-        LevelPill(
-            label = "${stringResource(R.string.home_level_n, state.currentLevel)} • ${bandLabel(state.currentBand)}",
-            highlighted = true,
+        Text(
+            text = stringResource(R.string.home_level_n, state.currentLevel),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textMuted,
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(GameTokens.Radius.pill))
+                    .clickable(role = Role.Button, onClick = onOpenLevels)
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
         )
 
         Row(
@@ -258,6 +268,7 @@ private fun HomeDashboardContent(
             QuickShortcutCard(
                 title = stringResource(R.string.home_daily_challenge),
                 iconRes = ArrowFlowIconRes.NavDaily,
+                showBadge = !state.dailyCompletedToday,
                 onClick = onOpenDaily,
                 modifier = Modifier.weight(1f),
             )
@@ -269,41 +280,27 @@ private fun HomeDashboardContent(
             )
         }
 
+        // Secondary entries that the reference does not draw: kept small so Home still reads like the reference.
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            GameChip(
-                label = stringResource(R.string.home_levels_map),
-                selected = false,
-                onClick = onOpenLevels,
-                modifier = Modifier.weight(1f),
-            )
-            GameChip(
+            HomeMiniEntry(
                 label = stringResource(R.string.home_missions),
-                selected = false,
+                iconRes = ArrowFlowIconRes.Missions,
                 onClick = onOpenMissions,
-                modifier = Modifier.weight(1f),
             )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GameChip(
+            HomeMiniEntry(
                 label = stringResource(R.string.home_daily_rewards),
-                selected = !state.dailyRewardClaimedToday,
+                iconRes = ArrowFlowIconRes.Gift,
+                showBadge = !state.dailyRewardClaimedToday,
                 onClick = onOpenDailyRewards,
-                modifier = Modifier.weight(1f),
             )
-            GameChip(
+            HomeMiniEntry(
                 label = stringResource(R.string.home_themes),
-                selected = false,
+                iconRes = ArrowFlowIconRes.Palette,
                 onClick = onOpenThemes,
-                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -315,24 +312,71 @@ private fun QuickShortcutCard(
     iconRes: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showBadge: Boolean = false,
 ) {
-    // Icon above the label, centered, as in the Home reference.
+    val colors = ArrowFlowTheme.colors
     GameCard(modifier = modifier, onClick = onClick) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 32.dp)
+        Box(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp).padding(12.dp)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = ArrowFlowTheme.colors.navInk,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.navInk,
+                textAlign = TextAlign.Center,
                 maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 4.dp, vertical = 8.dp),
             )
+            Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 28.dp)
+                if (showBadge) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 4.dp, y = (-4).dp)
+                                .size(GameTokens.Sizes.navBadgeDotSize)
+                                .clip(CircleShape)
+                                .background(colors.badgeRed),
+                    )
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun HomeMiniEntry(
+    label: String,
+    iconRes: Int,
+    onClick: () -> Unit,
+    showBadge: Boolean = false,
+) {
+    val colors = ArrowFlowTheme.colors
+    Column(
+        modifier =
+            Modifier
+                .defaultMinSize(minWidth = GameTokens.Sizes.minTouchTarget, minHeight = GameTokens.Sizes.minTouchTarget)
+                .clip(RoundedCornerShape(GameTokens.Radius.md))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Box {
+            ArrowFlowIcon(resId = iconRes, contentDescription = null, size = 28.dp)
+            if (showBadge) {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = 4.dp, y = (-2).dp)
+                            .size(GameTokens.Sizes.navBadgeDotSize)
+                            .clip(CircleShape)
+                            .background(colors.badgeRed),
+                )
+            }
+        }
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = colors.navInk, maxLines = 1)
     }
 }
 
@@ -356,13 +400,3 @@ private fun AdaptiveBannerPlaceholder() {
         )
     }
 }
-
-@Composable
-private fun bandLabel(band: DifficultyBand): String =
-    when (band) {
-        DifficultyBand.TUTORIAL -> stringResource(R.string.home_band_tutorial)
-        DifficultyBand.EASY -> stringResource(R.string.home_band_easy)
-        DifficultyBand.MEDIUM -> stringResource(R.string.home_band_medium)
-        DifficultyBand.HARD -> stringResource(R.string.home_band_hard)
-        DifficultyBand.EXPERT -> stringResource(R.string.home_band_expert)
-    }
