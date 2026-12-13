@@ -1,5 +1,6 @@
 package com.arrowflow.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -126,7 +127,7 @@ public fun MissionsScreen(
                                 color = colors.navInk,
                             )
                         }
-                        GameProgress(progress = claimedCount.toFloat() / totalMissions.toFloat())
+                        BonusChestTrack(claimed = claimedCount, total = totalMissions)
                         GameButton(
                             text =
                                 when {
@@ -173,14 +174,26 @@ private fun MissionCard(
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.navInk,
                 )
-                GameProgress(progress = mission.progress.toFloat() / mission.target.coerceAtLeast(1).toFloat())
-                Text(
-                    text = "${mission.progress}/${mission.target}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted,
+                GameProgress(
+                    progress = mission.progress.toFloat() / mission.target.coerceAtLeast(1).toFloat(),
+                    label = "${mission.progress}/${mission.target}",
                 )
             }
-            Box(modifier = Modifier.width(88.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(88.dp)
+                        .then(
+                            if (!mission.claimed && !mission.completed) {
+                                Modifier
+                                    .background(colors.surfaceRaised, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                                    .padding(vertical = 10.dp)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
             if (mission.claimed) {
                 ArrowFlowIcon(
                     resId = ArrowFlowIconRes.CheckCircle,
@@ -206,6 +219,34 @@ private fun MissionCard(
                     )
                 }
             }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BonusChestTrack(
+    claimed: Int,
+    total: Int,
+) {
+    Box(modifier = Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+        GameProgress(
+            progress = claimed.toFloat() / total.coerceAtLeast(1).toFloat(),
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Three milestone chests along the track; each opens once that many missions are claimed.
+            for (step in 1..3) {
+                val reached = claimed * 3 >= step * total
+                ArrowFlowIcon(
+                    resId = if (reached) ArrowFlowIconRes.ChestOpen else ArrowFlowIconRes.ChestClosed,
+                    contentDescription = null,
+                    size = 40.dp,
+                )
             }
         }
     }

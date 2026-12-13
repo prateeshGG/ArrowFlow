@@ -58,6 +58,8 @@ import com.arrowflow.core.designsystem.theme.GameTokens
 private const val DOT_GRID_SPACING_DP = 24f
 private const val DOT_GRID_RADIUS_DP = 1.5f
 private const val PROGRESS_TRACK_ALPHA = 0.15f
+private const val PROGRESS_FILL_MS = 500
+private val LABELLED_BAR_HEIGHT = 24.dp
 private const val HIGHLIGHT_ROW_ALPHA = 0.14f
 
 /**
@@ -464,28 +466,46 @@ public fun GameProgress(
     progress: Float,
     modifier: Modifier = Modifier,
     fillColor: Color = ArrowFlowTheme.colors.primaryButtonFill,
+    label: String? = null,
 ) {
     val colors = ArrowFlowTheme.colors
     val shape = RoundedCornerShape(GameTokens.Radius.pill)
-    val clamped = progress.coerceIn(0f, 1f)
+    val target = progress.coerceIn(0f, 1f)
+    // Fill eases in (500 ms, count-up pacing from the design system) unless reduced motion is on.
+    val animated by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = target,
+        animationSpec = tween(if (ArrowFlowTheme.motion.reducedMotion) 0 else PROGRESS_FILL_MS),
+        label = "progressFill",
+    )
+    val clamped = animated.coerceIn(0f, 1f)
+    val barHeight = if (label != null) LABELLED_BAR_HEIGHT else GameTokens.Sizes.progressBarHeight
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(GameTokens.Sizes.progressBarHeight)
+                .height(barHeight)
                 .clip(shape)
                 .background(colors.textPrimary.copy(alpha = PROGRESS_TRACK_ALPHA), shape)
                 .border(BorderStroke(1.5.dp, colors.boardBorder), shape),
+        contentAlignment = Alignment.Center,
     ) {
         if (clamped > 0f) {
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth(clamped)
-                        .height(GameTokens.Sizes.progressBarHeight)
+                        .height(barHeight)
+                        .align(Alignment.CenterStart)
                         .clip(shape)
                         .background(fillColor, shape),
+            )
+        }
+        if (label != null) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = colors.textPrimary,
             )
         }
     }
