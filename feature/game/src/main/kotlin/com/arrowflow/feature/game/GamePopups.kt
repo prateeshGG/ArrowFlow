@@ -35,6 +35,21 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.arrowflow.core.designsystem.component.drawSoundGlyph
+import com.arrowflow.core.designsystem.component.drawRestartGlyph
+import com.arrowflow.core.designsystem.component.drawPlayGlyph
+import com.arrowflow.core.designsystem.component.drawMusicGlyph
+import com.arrowflow.core.designsystem.component.drawHomeGlyph
+import com.arrowflow.core.designsystem.component.drawHapticsGlyph
+import com.arrowflow.core.designsystem.component.ReferenceTone
+import com.arrowflow.core.designsystem.component.ReferenceToggle
+import com.arrowflow.core.designsystem.component.ReferenceTitle
+import com.arrowflow.core.designsystem.component.ReferencePopupSpec
+import com.arrowflow.core.designsystem.component.ReferenceDialog
+import com.arrowflow.core.designsystem.component.ReferenceButton
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -77,119 +92,94 @@ internal fun PausePopup(
     onToggleHaptics: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit = {},
 ) {
-    val colors = ArrowFlowTheme.colors
-    GamePopup(
-        title = stringResource(R.string.game_paused_title).uppercase(),
-        closeContentDescription = stringResource(R.string.game_close),
-        onDismiss = onResume,
-        showCloseButton = false,
-    ) {
-        GameButton(
-            text = stringResource(R.string.game_resume),
-            onClick = onResume,
-            leadingIconRes = ArrowFlowIconRes.Play,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        CandyButton(
-            text = stringResource(R.string.game_restart),
-            onClick = onRestart,
-            variant = CandyButtonVariant.DANGER,
-            leadingIconRes = ArrowFlowIconRes.Retry,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        CandyButton(
-            text = stringResource(R.string.game_home),
-            onClick = onHome,
-            variant = CandyButtonVariant.INFO,
-            leadingIconRes = ArrowFlowIconRes.NavHome,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            PauseCircularToggle(
-                label = stringResource(R.string.game_sound),
-                iconRes = ArrowFlowIconRes.Sound,
-                enabled = state.soundEnabled,
-                onClick = { onToggleSound(!state.soundEnabled) },
+    val on = stringResource(R.string.game_toggle_on)
+    val off = stringResource(R.string.game_toggle_off)
+    ReferenceDialog(onDismiss = onResume) {
+        Spacer(modifier = Modifier.height(PAUSE_TOP_GAP))
+        ReferenceTitle(text = stringResource(R.string.game_paused_title).uppercase())
+        Spacer(modifier = Modifier.height(PAUSE_TITLE_GAP))
+        Column(verticalArrangement = Arrangement.spacedBy(PAUSE_BUTTON_GAP)) {
+            ReferenceButton(
+                text = stringResource(R.string.game_resume),
+                onClick = onResume,
+                tone = ReferenceTone.Teal,
+                icon = { drawPlayGlyph(it) },
             )
-            PauseCircularToggle(
-                label = stringResource(R.string.game_music),
-                iconRes = if (state.musicEnabled) ArrowFlowIconRes.Music else ArrowFlowIconRes.MusicOff,
-                enabled = state.musicEnabled,
-                onClick = { onToggleMusic(!state.musicEnabled) },
+            ReferenceButton(
+                text = stringResource(R.string.game_restart),
+                onClick = onRestart,
+                tone = ReferenceTone.Coral,
+                icon = { drawRestartGlyph(it) },
             )
-            PauseCircularToggle(
-                label = stringResource(R.string.game_haptics),
-                iconRes = ArrowFlowIconRes.Haptics,
-                enabled = state.hapticsEnabled,
-                onClick = { onToggleHaptics(!state.hapticsEnabled) },
+            ReferenceButton(
+                text = stringResource(R.string.game_home),
+                onClick = onHome,
+                tone = ReferenceTone.Periwinkle,
+                icon = { drawHomeGlyph(it) },
             )
         }
+        Spacer(modifier = Modifier.height(PAUSE_BUTTONS_TO_TOGGLES))
         Row(
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            ReferenceToggle(
+                label = stringResource(R.string.game_sound),
+                enabled = state.soundEnabled,
+                stateOn = on,
+                stateOff = off,
+                onClick = { onToggleSound(!state.soundEnabled) },
+                icon = { enabled, outline -> drawSoundGlyph(enabled, outline) },
+            )
+            ReferenceToggle(
+                label = stringResource(R.string.game_music),
+                enabled = state.musicEnabled,
+                stateOn = on,
+                stateOff = off,
+                onClick = { onToggleMusic(!state.musicEnabled) },
+                icon = { enabled, outline -> drawMusicGlyph(enabled, outline) },
+            )
+            ReferenceToggle(
+                label = stringResource(R.string.game_haptics),
+                enabled = state.hapticsEnabled,
+                stateOn = on,
+                stateOff = off,
+                onClick = { onToggleHaptics(!state.hapticsEnabled) },
+                icon = { enabled, outline -> drawHapticsGlyph(enabled, outline) },
+            )
+        }
+        Spacer(modifier = Modifier.height(PAUSE_TOGGLES_TO_FOOTER))
+        Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy((-2).dp),
         ) {
             Text(
                 text = stringResource(R.string.game_paused_footer, state.levelIndex, state.lives),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textMuted,
+                style =
+                    androidx.compose.ui.text.TextStyle(
+                        fontFamily = com.arrowflow.core.designsystem.theme.DisplayFontFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.5.sp,
+                        color = ReferencePopupSpec.Ink,
+                    ),
             )
+            Spacer(modifier = Modifier.width(7.dp))
             repeat(state.lives.coerceIn(0, MAX_FOOTER_HEARTS)) {
-                ArrowFlowIcon(resId = ArrowFlowIconRes.HeartFull, contentDescription = null, size = 14.dp)
+                ArrowFlowIcon(resId = ArrowFlowIconRes.HeartFull, contentDescription = null, size = 16.dp)
             }
         }
+        Spacer(modifier = Modifier.height(PAUSE_BOTTOM_GAP))
     }
 }
+
+private val PAUSE_TOP_GAP = 17.5.dp
+private val PAUSE_TITLE_GAP = 12.dp
+private val PAUSE_BUTTON_GAP = 7.3.dp
+private val PAUSE_BUTTONS_TO_TOGGLES = 15.7.dp
+private val PAUSE_TOGGLES_TO_FOOTER = 25.4.dp
+private val PAUSE_BOTTOM_GAP = 21.1.dp
 
 private const val MAX_FOOTER_HEARTS = 5
-
-@Composable
-private fun PauseCircularToggle(
-    label: String,
-    iconRes: Int,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val colors = ArrowFlowTheme.colors
-    val onText = stringResource(R.string.game_toggle_on)
-    val offText = stringResource(R.string.game_toggle_off)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(60.dp)
-                    .clip(CircleShape)
-                    .background(if (enabled) colors.primaryButtonFill else colors.surfaceRaised, CircleShape)
-                    .border(
-                        BorderStroke(2.5.dp, if (enabled) colors.primaryButtonLip else colors.boardBorder),
-                        CircleShape,
-                    ).clickable(role = Role.Switch, onClick = onClick)
-                    // State is read out by screen readers instead of the old on/off caption.
-                    .semantics {
-                        contentDescription = label
-                        stateDescription = if (enabled) onText else offText
-                    },
-            contentAlignment = Alignment.Center,
-        ) {
-            ArrowFlowIcon(
-                resId = iconRes,
-                contentDescription = null,
-                size = 30.dp,
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
-            color = colors.textMuted,
-        )
-    }
-}
 
 @Composable
 internal fun WinPopup(
